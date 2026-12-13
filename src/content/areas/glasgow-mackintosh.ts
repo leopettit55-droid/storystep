@@ -406,7 +406,7 @@ export const glasgowMackintosh: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/glasgow-mackintosh.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 55.86228,
     lng: -4.2346,

@@ -477,7 +477,7 @@ export const dublinJoyce: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/dublin-joyce.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 53.35795,
     lng: -6.2653,

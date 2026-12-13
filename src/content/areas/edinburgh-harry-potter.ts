@@ -321,7 +321,7 @@ export const edinburghHarryPotter: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/edinburgh-harry-potter.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 55.9471,
     lng: -3.18578,

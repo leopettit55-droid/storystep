@@ -721,7 +721,7 @@ export const londonSherlock: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/london-sherlock.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 51.5237,
     lng: -0.15835,

@@ -772,7 +772,7 @@ export const barcelonaGaudi: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/barcelona-gaudi.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 41.3801,
     lng: 2.17526,
