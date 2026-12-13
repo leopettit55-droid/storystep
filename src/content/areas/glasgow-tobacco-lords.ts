@@ -234,7 +234,7 @@ export const glasgowTobaccoLords: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/glasgow-tobacco-lords.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 55.855,
     lng: -4.24345,

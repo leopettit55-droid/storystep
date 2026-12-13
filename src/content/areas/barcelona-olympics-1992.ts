@@ -611,7 +611,7 @@ export const barcelonaOlympics1992: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/barcelona-olympics-1992.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 41.36442,
     lng: 2.15076,

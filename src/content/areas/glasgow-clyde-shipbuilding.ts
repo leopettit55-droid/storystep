@@ -404,7 +404,7 @@ export const glasgowClydeShipbuilding: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/glasgow-clyde-shipbuilding.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 55.8569,
     lng: -4.26058,

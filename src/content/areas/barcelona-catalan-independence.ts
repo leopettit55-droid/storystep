@@ -496,7 +496,7 @@ export const barcelonaCatalanIndependence: Area = {
   isContentComplete: true,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/barcelona-catalan-independence.jpg"),
-  price: { singleTour: 4.99 },
+  price: { singleTour: 3.99 },
   startingPoint: {
     lat: 41.38416,
     lng: 2.17739,
