@@ -1,6 +1,6 @@
 import type { PolicySection } from "./privacyPolicy";
 
-export const TERMS_EFFECTIVE_DATE = "13 October 2026";
+export const TERMS_EFFECTIVE_DATE = "13 December 2026";
 
 export const TERMS_INTRO =
   "These terms govern your use of the StoryStep app and website. By creating an account, buying a tour, " +
