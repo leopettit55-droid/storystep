@@ -24,8 +24,7 @@ const es: PartialTranslationDict = {
 
   tourFeedback: {
     question: "¿Te está gustando el recorrido?",
-    up: "Me gusta",
-    down: "No me gusta",
+    stars: "{{count}} de 5 estrellas",
     skip: "Omitir",
     thanks: "¡Gracias!",
   },

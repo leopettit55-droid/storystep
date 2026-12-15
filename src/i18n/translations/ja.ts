@@ -24,8 +24,7 @@ const ja: PartialTranslationDict = {
 
   tourFeedback: {
     question: "ここまでのツアーはいかがですか？",
-    up: "良い",
-    down: "良くない",
+    stars: "5つ星のうち{{count}}",
     skip: "スキップ",
     thanks: "ありがとうございます！",
   },

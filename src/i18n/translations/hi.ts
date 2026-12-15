@@ -24,8 +24,7 @@ const hi: PartialTranslationDict = {
 
   tourFeedback: {
     question: "क्या आपको अब तक टूर पसंद आ रहा है?",
-    up: "पसंद है",
-    down: "पसंद नहीं",
+    stars: "5 में से {{count}} स्टार",
     skip: "छोड़ें",
     thanks: "धन्यवाद!",
   },

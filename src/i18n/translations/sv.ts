@@ -24,8 +24,7 @@ const sv: PartialTranslationDict = {
 
   tourFeedback: {
     question: "Gillar du turen hittills?",
-    up: "Tummen upp",
-    down: "Tummen ner",
+    stars: "{{count}} av 5 stjärnor",
     skip: "Hoppa över",
     thanks: "Tack!",
   },

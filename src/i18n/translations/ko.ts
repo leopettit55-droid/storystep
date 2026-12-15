@@ -24,8 +24,7 @@ const ko: PartialTranslationDict = {
 
   tourFeedback: {
     question: "지금까지 투어가 마음에 드시나요?",
-    up: "좋아요",
-    down: "별로예요",
+    stars: "별점 5점 중 {{count}}점",
     skip: "건너뛰기",
     thanks: "감사합니다!",
   },

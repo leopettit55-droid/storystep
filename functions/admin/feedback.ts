@@ -36,7 +36,8 @@ interface Answer {
   tour_name: string;
   city: string;
   stop: number;
-  answer: "up" | "down" | "skipped";
+  /** 1 to 5 stars, or null if skipped. */
+  rating: number | null;
   at: number;
 }
 
@@ -44,8 +45,8 @@ interface TourTotal {
   tour: string;
   tour_name: string;
   city: string;
-  up: number;
-  down: number;
+  ratings: number;
+  stars: number;
   skipped: number;
 }
 
@@ -153,40 +154,49 @@ async function results(env: Env, url: URL): Promise<Response> {
   const range = [from ?? 0, until ?? Number.MAX_SAFE_INTEGER];
 
   if (url.searchParams.get("format") === "csv") {
-    const { results: rows } = await env.DB.prepare("SELECT * FROM tour_feedback WHERE at >= ? AND at < ? ORDER BY at DESC")
+    const { results: rows } = await env.DB.prepare("SELECT * FROM tour_ratings WHERE at >= ? AND at < ? ORDER BY at DESC")
       .bind(...range)
       .all<Answer>();
     return csv(rows);
   }
 
-  const [totals, latest] = await Promise.all([
+  const [spread, totals, latest] = await Promise.all([
+    env.DB.prepare("SELECT rating, COUNT(*) AS n FROM tour_ratings WHERE at >= ? AND at < ? AND rating IS NOT NULL GROUP BY rating")
+      .bind(...range)
+      .all<{ rating: number; n: number }>(),
     env.DB.prepare(
       `SELECT tour, MAX(tour_name) AS tour_name, MAX(city) AS city,
-              SUM(answer = 'up') AS up, SUM(answer = 'down') AS down, SUM(answer = 'skipped') AS skipped
-       FROM tour_feedback WHERE at >= ? AND at < ? GROUP BY tour ORDER BY COUNT(*) DESC, tour_name`
+              COUNT(rating) AS ratings, COALESCE(SUM(rating), 0) AS stars, SUM(rating IS NULL) AS skipped
+       FROM tour_ratings WHERE at >= ? AND at < ? GROUP BY tour ORDER BY COUNT(*) DESC, tour_name`
     )
       .bind(...range)
       .all<TourTotal>(),
-    env.DB.prepare("SELECT * FROM tour_feedback WHERE at >= ? AND at < ? ORDER BY at DESC LIMIT ?")
+    env.DB.prepare("SELECT * FROM tour_ratings WHERE at >= ? AND at < ? ORDER BY at DESC LIMIT ?")
       .bind(...range, LATEST)
       .all<Answer>(),
   ]);
 
-  const sum = (key: "up" | "down" | "skipped") => totals.results.reduce((n, t) => n + t[key], 0);
-  const up = sum("up");
-  const down = sum("down");
+  const sum = (key: "ratings" | "stars" | "skipped") => totals.results.reduce((n, t) => n + t[key], 0);
+  const ratings = sum("ratings");
   const query = new URLSearchParams({ ...(fromText && { from: fromText }), ...(toText && { to: toText }), format: "csv" });
 
+  const spreadRows = [5, 4, 3, 2, 1]
+    .map((stars) => {
+      const n = spread.results.find((r) => r.rating === stars)?.n ?? 0;
+      const share = ratings === 0 ? 0 : Math.round((n / ratings) * 100);
+      return `<tr><td>${stars} star${stars === 1 ? "" : "s"}</td><td class="bar"><span style="width:${share}%"></span></td><td class="n">${n}</td></tr>`;
+    })
+    .join("");
   const tourRows = totals.results
     .map(
       (t) => `<tr><td><b>${esc(t.tour_name)}</b><small>${esc(t.city)}</small></td>
-        <td class="n">${percent(t.up, t.down)}</td><td class="n">${t.up}</td><td class="n">${t.down}</td><td class="n">${t.skipped}</td></tr>`
+        <td class="n">${average(t.stars, t.ratings)}</td><td class="n">${t.ratings}</td><td class="n">${t.skipped}</td></tr>`
     )
     .join("");
   const latestRows = latest.results
     .map((a) => {
       const when = ukParts(a.at);
-      return `<tr><td>${LABELS[a.answer]}</td><td><b>${esc(a.tour_name)}</b><small>${esc(a.city)}, stop ${a.stop}</small></td>
+      return `<tr><td>${a.rating === null ? "Skipped" : `<span class="stars" role="img" aria-label="${a.rating} out of 5">${"★".repeat(a.rating)}<i>${"★".repeat(5 - a.rating)}</i></span>`}</td><td><b>${esc(a.tour_name)}</b><small>${esc(a.city)}, stop ${a.stop}</small></td>
         <td class="n">${when.date.split("-").reverse().join("/")}<small>${when.time}</small></td></tr>`;
     })
     .join("");
@@ -202,34 +212,33 @@ async function results(env: Env, url: URL): Promise<Response> {
       <button>Show</button>${fromText || toText ? `<a href="${PATH}">All dates</a>` : ""}
     </form>
     <div class="cards">
-      <div><strong>${up}</strong>Thumbs up</div>
-      <div><strong>${down}</strong>Thumbs down</div>
-      <div><strong>${percent(up, down)}</strong>Positive</div>
+      <div><strong>${average(sum("stars"), ratings)}</strong>Average out of 5</div>
+      <div><strong>${ratings}</strong>Ratings</div>
       <div><strong>${sum("skipped")}</strong>Skipped</div>
     </div>
+    <h2>Stars</h2>
+    <table class="spread">${spreadRows}</table>
     <h2>By tour</h2>
-    ${tourRows ? `<table><tr><th>Tour</th><th class="n">Positive</th><th class="n">Up</th><th class="n">Down</th><th class="n">Skipped</th></tr>${tourRows}</table>` : empty}
+    ${tourRows ? `<table><tr><th>Tour</th><th class="n">Average</th><th class="n">Ratings</th><th class="n">Skipped</th></tr>${tourRows}</table>` : empty}
     <h2>Latest answers</h2>
-    ${latestRows ? `<table><tr><th>Answer</th><th>Tour</th><th class="n">When</th></tr>${latestRows}</table>` : empty}
+    ${latestRows ? `<table><tr><th>Rating</th><th>Tour</th><th class="n">When</th></tr>${latestRows}</table>` : empty}
     <p><a class="button" href="${PATH}?${esc(query.toString())}">Download CSV</a></p>
-    <p class="note">Positive is thumbs up out of all thumbs; skipped isn't counted. Times are UK time.${
+    <p class="note">Skipped isn't counted in the averages. Times are UK time.${
       latest.results.length === LATEST ? ` Showing the latest ${LATEST}; the CSV has them all.` : ""
     }</p>`
   );
 }
 
-const LABELS: Record<Answer["answer"], string> = { up: "👍 Up", down: "👎 Down", skipped: "Skipped" };
-
-const percent = (up: number, down: number) => (up + down === 0 ? "–" : `${Math.round((up / (up + down)) * 100)}%`);
+const average = (stars: number, ratings: number) => (ratings === 0 ? "–" : (stars / ratings).toFixed(1));
 
 function csv(rows: Answer[]): Response {
   // A leading = + - @ would be run as a formula by a spreadsheet.
   const cell = (value: string | number) => `"${String(value).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
   const lines = rows.map((r) => {
     const when = ukParts(r.at);
-    return [when.date, when.time, r.tour, r.tour_name, r.city, r.stop, r.answer, r.run_id].map(cell).join(",");
+    return [when.date, when.time, r.tour, r.tour_name, r.city, r.stop, r.rating ?? "skipped", r.run_id].map(cell).join(",");
   });
-  const head = "Date,Time (UK),Tour ID,Tour,City,Stop,Answer,Tour run";
+  const head = "Date,Time (UK),Tour ID,Tour,City,Stop,Stars,Tour run";
   // The first character tells Excel the file is UTF-8, so accents survive.
   return new Response("﻿" + [head, ...lines].join("\r\n") + "\r\n", {
     headers: {
@@ -282,5 +291,7 @@ label{font-size:14px;color:#5c4b44}
 table{width:100%;border-collapse:collapse}th{font-size:13px;color:#5c4b44;text-align:left}
 th,td{padding:12px 6px;border-bottom:1px solid #f3dcc9;vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums}
 small{display:block;color:#5c4b44}.empty,.note{color:#5c4b44}.note{font-size:14px}
+.stars{color:#d85a30;letter-spacing:1px;white-space:nowrap}.stars i{color:#e3d3c7;font-style:normal}
+.spread td{border:0;padding:6px;white-space:nowrap}.bar{width:100%}.bar span{display:block;height:12px;margin-top:6px;border-radius:6px;background:#d85a30}
 .login{max-width:340px;margin:12vh auto 0;display:grid;gap:16px}.error{margin:0;color:#a3260f}
 `;

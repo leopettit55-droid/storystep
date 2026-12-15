@@ -24,8 +24,7 @@ const vi: PartialTranslationDict = {
 
   tourFeedback: {
     question: "Bạn có thích chuyến tham quan đến lúc này không?",
-    up: "Thích",
-    down: "Không thích",
+    stars: "{{count}} trên 5 sao",
     skip: "Bỏ qua",
     thanks: "Cảm ơn bạn!",
   },

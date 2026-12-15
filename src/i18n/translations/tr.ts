@@ -24,8 +24,7 @@ const tr: PartialTranslationDict = {
 
   tourFeedback: {
     question: "Turdan şu ana kadar memnun musunuz?",
-    up: "Beğendim",
-    down: "Beğenmedim",
+    stars: "5 üzerinden {{count}} yıldız",
     skip: "Geç",
     thanks: "Teşekkürler!",
   },

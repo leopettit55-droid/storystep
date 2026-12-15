@@ -56,8 +56,7 @@ const en = {
 
   tourFeedback: {
     question: "Enjoying the tour so far?",
-    up: "Thumbs up",
-    down: "Thumbs down",
+    stars: "{{count}} out of 5 stars",
     skip: "Skip",
     thanks: "Thanks!",
   },

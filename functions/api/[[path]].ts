@@ -10,7 +10,7 @@
  *   POST /api/guide-answer   server/guideAnswer.ts (Ask your guide)
  *   POST /api/foodstep-question  server/foodStepAnswer.ts (FoodStep's Ask your guide)
  *   POST /api/foodstep-intro  server/foodStepIntro.ts (Scout's spoken welcome on a FoodStep map)
- *   POST /api/tour-feedback  server/tourFeedback.ts (thumbs up/down after stop 2)
+ *   POST /api/tour-feedback  server/tourFeedback.ts (star rating after stop 2)
  *   GET  /api/purchase       server/purchases.ts (confirms a paid tour with Stripe)
  */
 import { recordCompletion } from "../../server/completions";

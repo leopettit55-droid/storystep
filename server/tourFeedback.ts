@@ -1,16 +1,15 @@
 /**
  * Mid-tour feedback ("Enjoying the tour so far?").
  *
- * POST /api/tour-feedback  { runId, tourId, stop, answer, at }
+ * POST /api/tour-feedback  { runId, tourId, stop, rating, at }
  *
- * Saves one anonymous answer per tour run. Anyone taking a tour can send one,
+ * Saves one anonymous rating per tour run: 1 to 5 stars, or null if skipped. Anyone taking a tour can send one,
  * but nothing here reads or changes answers: the results are only shown by
  * functions/admin/feedback.ts, behind a password. The tour's name and city
  * come from the server's own tour list, not from the phone.
  */
 import { error, json, tourById, type Env } from "./social";
 
-const ANSWERS = ["up", "down", "skipped"];
 const MAX_BODY_CHARS = 1000;
 /** More answers than this in a minute isn't real walkers; phones try again later. */
 const MAX_PER_MINUTE = 120;
@@ -31,13 +30,14 @@ export async function recordTourFeedback(env: Env, req: Request): Promise<Respon
   if (typeof runId !== "string" || !/^[\w-]{16,40}$/.test(runId)) return error(400, "A tour run is needed");
   const tour = tourById(String(body?.tourId ?? ""));
   if (!tour) return error(400, "Unknown tour");
-  const answer = String(body?.answer ?? "");
-  if (!ANSWERS.includes(answer)) return error(400, "Unknown answer");
+  const rating = body?.rating;
+  const stars = typeof rating === "number" && Number.isInteger(rating) && rating >= 1 && rating <= 5;
+  if (!stars && rating !== null) return error(400, "A rating from 1 to 5 is needed");
   const stop = Number(body?.stop);
   if (!Number.isInteger(stop) || stop < 1 || stop > tour.stops.length) return error(400, "Unknown stop");
 
   const now = Date.now();
-  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM tour_feedback WHERE received_at > ?")
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM tour_ratings WHERE received_at > ?")
     .bind(now - 60_000)
     .first<{ n: number }>();
   if ((recent?.n ?? 0) >= MAX_PER_MINUTE) return error(429, "Try again later");
@@ -47,10 +47,10 @@ export async function recordTourFeedback(env: Env, req: Request): Promise<Respon
 
   // The first answer for a run stands: a repeat (or anyone trying to change it) is ignored.
   await env.DB.prepare(
-    `INSERT OR IGNORE INTO tour_feedback (run_id, tour, tour_name, city, stop, answer, at, received_at)
+    `INSERT OR IGNORE INTO tour_ratings (run_id, tour, tour_name, city, stop, rating, at, received_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   )
-    .bind(runId, tour.id, tour.name, tour.city, stop, answer, at, now)
+    .bind(runId, tour.id, tour.name, tour.city, stop, rating, at, now)
     .run();
   return json({ ok: true });
 }

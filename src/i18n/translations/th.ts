@@ -24,8 +24,7 @@ const th: PartialTranslationDict = {
 
   tourFeedback: {
     question: "คุณชอบทัวร์นี้ไหมจนถึงตอนนี้?",
-    up: "ชอบ",
-    down: "ไม่ชอบ",
+    stars: "{{count}} จาก 5 ดาว",
     skip: "ข้าม",
     thanks: "ขอบคุณ!",
   },

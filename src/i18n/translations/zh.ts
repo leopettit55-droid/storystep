@@ -24,8 +24,7 @@ const zh: PartialTranslationDict = {
 
   tourFeedback: {
     question: "到目前为止，您喜欢这条路线吗？",
-    up: "喜欢",
-    down: "不喜欢",
+    stars: "{{count}} 星（满分 5 星）",
     skip: "跳过",
     thanks: "谢谢！",
   },

@@ -73,7 +73,7 @@ import {
   recordFeedback,
   resumeFeedbackRun,
   saveFeedbackRun,
-  type FeedbackAnswer,
+  type FeedbackRating,
   type FeedbackRun,
 } from "../feedback/tourFeedback";
 import SharePhotoCard from "../components/SharePhotoCard";
@@ -262,12 +262,12 @@ export default function ActiveTourScreen() {
     [releaseFeedbackHold]
   );
 
-  const handleFeedbackAnswer = (answer: FeedbackAnswer) => {
+  const handleFeedbackAnswer = (rating: FeedbackRating) => {
     const run = feedbackRun.current;
     if (!area || !run || run.status === "done") return;
     feedbackRun.current = { ...run, status: "done" };
     saveFeedbackRun(area.id, feedbackRun.current);
-    recordFeedback(area, run.runId, answer);
+    recordFeedback(area, run.runId, rating);
   };
   const handleFeedbackDone = () => {
     setFeedbackCard("hidden");
@@ -840,6 +840,23 @@ export default function ActiveTourScreen() {
   };
 
   const handleSkipNext = () => {
+    // Skipping on from stop 2 asks for feedback too, then carries on to the stop they wanted.
+    const run = feedbackRun.current;
+    if (run?.status === "waiting" && nextWaypoint && currentWaypointIndex === FEEDBACK_STOP - 1) {
+      feedbackRun.current = { ...run, status: "due" };
+      saveFeedbackRun(area.id, feedbackRun.current);
+      if (!duoCode) {
+        pause();
+        pauseNarration();
+        holdForFeedback(skipToNextStop);
+        return;
+      }
+      askWaitingFeedback();
+    }
+    skipToNextStop();
+  };
+
+  const skipToNextStop = () => {
     void markRunSkipped(area.id);
     if (!nextWaypoint) return;
     if (duoCode) {

@@ -24,8 +24,7 @@ const nl: PartialTranslationDict = {
 
   tourFeedback: {
     question: "Vind je de tour leuk tot nu toe?",
-    up: "Duim omhoog",
-    down: "Duim omlaag",
+    stars: "{{count}} van 5 sterren",
     skip: "Overslaan",
     thanks: "Bedankt!",
   },
