@@ -3,4 +3,4 @@
  * shows a "Beta" label so visitors know. Flip this to false to bring back
  * per-tour prices and Stripe checkout — the prices are still in each tour file.
  */
-export const BETA = true;
+export const BETA = false;
