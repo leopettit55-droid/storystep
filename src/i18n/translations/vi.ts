@@ -27,7 +27,7 @@ const vi: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Hướng dẫn viên đi bộ thuyết minh bằng AI của bạn tại London, Paris, Oxford và nhiều nơi khác — đeo tai nghe vào và khám phá thế giới.",
+    heroSubtitle: "Hướng dẫn viên đi bộ thuyết minh bằng AI của bạn tại London, Edinburgh, Oxford và nhiều nơi khác — đeo tai nghe vào và khám phá thế giới.",
     statsTours: "tour",
     statsCities: "thành phố",
     statsFrom: "từ",
@@ -229,7 +229,7 @@ const vi: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — sắp ra mắt",
-    body: "Chúng tôi vẫn đang xây dựng tour đi bộ StoryStep cho {{city}}. Hãy quay lại sớm — trong lúc chờ đợi, London, Paris và Oxford đã sẵn sàng để khám phá.",
+    body: "Chúng tôi vẫn đang xây dựng tour đi bộ StoryStep cho {{city}}. Hãy quay lại sớm — trong lúc chờ đợi, London, Edinburgh và Oxford đã sẵn sàng để khám phá.",
     browseAvailable: "Xem các tour hiện có",
     back: "Quay lại",
   },
@@ -260,7 +260,7 @@ const vi: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: tour đi bộ có AI thuyết minh ở London, Paris và Oxford",
+    home: "StoryStep: tour đi bộ có AI thuyết minh ở London, Edinburgh và Oxford",
     tour: "{{tour}}: tour đi bộ có thuyết minh tại {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

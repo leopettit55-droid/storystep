@@ -10,7 +10,7 @@ export const parisMontmartre: Area = {
   estimatedDurationMin: 55,
   estimatedDistanceKm: 2.6,
   difficulty: "moderate",
-  isContentComplete: true,
+  isContentComplete: false,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/paris-montmartre.jpg"),
   price: { singleTour: 3.99 },

@@ -27,7 +27,7 @@ const id: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Panduan jalan kaki dengan narasi AI di London, Paris, Oxford, dan lainnya — pasang headphone-mu, jelajahi dunia.",
+    heroSubtitle: "Panduan jalan kaki dengan narasi AI di London, Edinburgh, Oxford, dan lainnya — pasang headphone-mu, jelajahi dunia.",
     statsTours: "tur",
     statsCities: "kota",
     statsFrom: "mulai",
@@ -229,7 +229,7 @@ const id: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — segera hadir",
-    body: "Kami masih menyiapkan tur jalan kaki StoryStep untuk {{city}}. Kunjungi lagi nanti — sementara itu, London, Paris, dan Oxford siap dijelajahi.",
+    body: "Kami masih menyiapkan tur jalan kaki StoryStep untuk {{city}}. Kunjungi lagi nanti — sementara itu, London, Edinburgh, dan Oxford siap dijelajahi.",
     browseAvailable: "Lihat tur yang tersedia",
     back: "Kembali",
   },
@@ -260,7 +260,7 @@ const id: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: tur jalan kaki dengan narasi AI di London, Paris & Oxford",
+    home: "StoryStep: tur jalan kaki dengan narasi AI di London, Edinburgh & Oxford",
     tour: "{{tour}}: tur audio jalan kaki di {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

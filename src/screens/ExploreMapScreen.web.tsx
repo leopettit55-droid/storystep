@@ -204,7 +204,7 @@ export default function ExploreMapScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.cityToggle}
         >
-          {(["Oxford", "London", "Paris", "Edinburgh", "Dublin", "Glasgow", "Barcelona", "Buenos Aires"] as City[]).map((c) => (
+          {(["Oxford", "London", "Paris", "Edinburgh", "Dublin", "Glasgow", "Barcelona", "Buenos Aires"] as City[]).filter((c) => complete.some((a) => a.city === c)).map((c) => (
             <Pressable
               key={c}
               style={[styles.cityButton, city === c && styles.cityButtonActive]}

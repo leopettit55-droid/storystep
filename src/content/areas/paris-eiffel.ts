@@ -10,7 +10,7 @@ export const parisEiffel: Area = {
   estimatedDurationMin: 45,
   estimatedDistanceKm: 2.2,
   difficulty: "easy",
-  isContentComplete: true,
+  isContentComplete: false,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/paris-eiffel.jpg"),
   price: { singleTour: 3.99 },

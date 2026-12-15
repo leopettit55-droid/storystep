@@ -27,7 +27,7 @@ const es: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Tu guía de recorridos a pie narrada por IA en Londres, París, Oxford y más — ponte los auriculares y explora el mundo.",
+    heroSubtitle: "Tu guía de recorridos a pie narrada por IA en Londres, Edimburgo, Oxford y más — ponte los auriculares y explora el mundo.",
     statsTours: "recorridos",
     statsCities: "ciudades",
     statsFrom: "desde",
@@ -235,7 +235,7 @@ const es: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — próximamente",
-    body: "Todavía estamos preparando el recorrido a pie de StoryStep para {{city}}. Vuelve pronto — mientras tanto, Londres, París y Oxford ya están listos para explorar.",
+    body: "Todavía estamos preparando el recorrido a pie de StoryStep para {{city}}. Vuelve pronto — mientras tanto, Londres, Edimburgo y Oxford ya están listos para explorar.",
     browseAvailable: "Ver recorridos disponibles",
     back: "Atrás",
   },
@@ -266,7 +266,7 @@ const es: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: recorridos a pie narrados con IA por Londres, París y Oxford",
+    home: "StoryStep: recorridos a pie narrados con IA por Londres, Edimburgo y Oxford",
     tour: "{{tour}}: recorrido a pie con audio por {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

@@ -27,7 +27,7 @@ const zh: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "由 AI 讲解的伦敦、巴黎、牛津及更多城市步行导览——戴上耳机，探索世界。",
+    heroSubtitle: "由 AI 讲解的伦敦、爱丁堡、牛津及更多城市步行导览——戴上耳机，探索世界。",
     statsTours: "条行程",
     statsCities: "座城市",
     statsFrom: "起价",
@@ -231,7 +231,7 @@ const zh: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} · 即将推出",
-    body: "StoryStep 的{{city}}步行行程仍在制作中，敬请期待——与此同时，伦敦、巴黎和牛津的行程已经可以体验了。",
+    body: "StoryStep 的{{city}}步行行程仍在制作中，敬请期待——与此同时，伦敦、爱丁堡和牛津的行程已经可以体验了。",
     browseAvailable: "浏览现有行程",
     back: "返回",
   },
@@ -261,7 +261,7 @@ const zh: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep：AI讲解的伦敦、巴黎和牛津徒步导览",
+    home: "StoryStep：AI讲解的伦敦、爱丁堡和牛津徒步导览",
     tour: "{{tour}}：{{city}}语音徒步导览 | StoryStep",
     section: "{{section}} | StoryStep",
   },

@@ -27,7 +27,7 @@ const tr: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Londra, Paris, Oxford ve daha fazlası için yapay zekâ anlatımlı yürüyüş rehberiniz — kulaklığı tak, dünyayı keşfet.",
+    heroSubtitle: "Londra, Edinburgh, Oxford ve daha fazlası için yapay zekâ anlatımlı yürüyüş rehberiniz — kulaklığı tak, dünyayı keşfet.",
     statsTours: "tur",
     statsCities: "şehir",
     statsFrom: "başlangıç",
@@ -229,7 +229,7 @@ const tr: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — yakında",
-    body: "{{city}} için StoryStep yürüyüş turunu hâlâ hazırlıyoruz. Yakında tekrar bakın — bu arada Londra, Paris ve Oxford keşfetmeye hazır.",
+    body: "{{city}} için StoryStep yürüyüş turunu hâlâ hazırlıyoruz. Yakında tekrar bakın — bu arada Londra, Edinburgh ve Oxford keşfetmeye hazır.",
     browseAvailable: "Mevcut turlara göz at",
     back: "Geri",
   },
@@ -260,7 +260,7 @@ const tr: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: Londra, Paris ve Oxford'da yapay zekâ anlatımlı yürüyüş turları",
+    home: "StoryStep: Londra, Edinburgh ve Oxford'da yapay zekâ anlatımlı yürüyüş turları",
     tour: "{{tour}}: {{city}} sesli yürüyüş turu | StoryStep",
     section: "{{section}} | StoryStep",
   },

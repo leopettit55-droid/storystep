@@ -10,7 +10,7 @@ export const parisLouvre: Area = {
   estimatedDurationMin: 50,
   estimatedDistanceKm: 2.4,
   difficulty: "easy",
-  isContentComplete: true,
+  isContentComplete: false,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/paris-louvre.jpg"),
   price: { singleTour: 3.99 },

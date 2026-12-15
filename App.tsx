@@ -3,9 +3,10 @@ import {
   DefaultTheme as NavDefaultTheme,
   NavigationContainer,
   createNavigationContainerRef,
+  useRoute,
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useEffect } from "react";
+import { useEffect, type ComponentType } from "react";
 import { StatusBar } from "expo-status-bar";
 import { Alert, Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -46,6 +47,20 @@ import { checkTourPayment, consumePurchaseReturnParam } from "./src/purchases/st
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+/** Tours marked isContentComplete: false are only listed as "coming soon". This
+ * keeps them closed when opened another way too (a direct link, an old invite). */
+function releasedToursOnly(Screen: ComponentType) {
+  return function ReleasedToursOnly() {
+    const { areaId } = (useRoute().params ?? {}) as { areaId?: string };
+    const area = areaId ? getAreaById(areaId) : undefined;
+    return area && !area.isContentComplete ? <ComingSoonScreen /> : <Screen />;
+  };
+}
+const TourPreview = releasedToursOnly(TourPreviewScreen);
+const ActiveTour = releasedToursOnly(ActiveTourScreen);
+const TourGallery = releasedToursOnly(TourGalleryScreen);
+const DuoLobby = releasedToursOnly(DuoLobbyScreen);
 
 /** Alert.alert does nothing on the web build, so the website uses the browser's own. */
 function showMessage(title: string, body: string) {
@@ -213,8 +228,8 @@ function AppInner() {
           screenOptions={{ headerShown: false, animation: "fade", animationDuration: 200 }}
         >
           <Stack.Screen name="MainTabs" component={MainTabNavigator} />
-          <Stack.Screen name="TourPreview" component={TourPreviewScreen} />
-          <Stack.Screen name="ActiveTour" component={ActiveTourScreen} />
+          <Stack.Screen name="TourPreview" component={TourPreview} />
+          <Stack.Screen name="ActiveTour" component={ActiveTour} />
           <Stack.Screen
             name="CameraTour"
             component={CameraTourScreen}
@@ -231,8 +246,8 @@ function AppInner() {
           <Stack.Screen name="ContactUs" component={ContactUsScreen} />
           <Stack.Screen name="Leaderboards" component={LeaderboardsScreen} />
           <Stack.Screen name="MyPhotos" component={MyPhotosScreen} />
-          <Stack.Screen name="TourGallery" component={TourGalleryScreen} />
-          <Stack.Screen name="DuoLobby" component={DuoLobbyScreen} />
+          <Stack.Screen name="TourGallery" component={TourGallery} />
+          <Stack.Screen name="DuoLobby" component={DuoLobby} />
         </Stack.Navigator>
       </NavigationContainer>
       <LanguageGate />

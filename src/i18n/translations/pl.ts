@@ -27,7 +27,7 @@ const pl: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Twój przewodnik spacerowy z narracją AI po Londynie, Paryżu, Oksfordzie i innych miastach — załóż słuchawki i odkrywaj świat.",
+    heroSubtitle: "Twój przewodnik spacerowy z narracją AI po Londynie, Edynburgu, Oksfordzie i innych miastach — załóż słuchawki i odkrywaj świat.",
     statsTours: "wycieczek",
     statsCities: "miasta",
     statsFrom: "od",
@@ -229,7 +229,7 @@ const pl: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — wkrótce",
-    body: "Wciąż przygotowujemy pieszą wycieczkę StoryStep po mieście {{city}}. Zajrzyj wkrótce ponownie — tymczasem Londyn, Paryż i Oksford czekają na odkrycie.",
+    body: "Wciąż przygotowujemy pieszą wycieczkę StoryStep po mieście {{city}}. Zajrzyj wkrótce ponownie — tymczasem Londyn, Edynburg i Oksford czekają na odkrycie.",
     browseAvailable: "Przeglądaj dostępne wycieczki",
     back: "Wstecz",
   },
@@ -260,7 +260,7 @@ const pl: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: piesze wycieczki z narracją AI po Londynie, Paryżu i Oksfordzie",
+    home: "StoryStep: piesze wycieczki z narracją AI po Londynie, Edynburgu i Oksfordzie",
     tour: "{{tour}}: piesza wycieczka audio po {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

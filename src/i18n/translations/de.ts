@@ -27,7 +27,7 @@ const de: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Dein KI-erzählter Spaziergangsguide durch London, Paris, Oxford und mehr — Kopfhörer rein, die Welt entdecken.",
+    heroSubtitle: "Dein KI-erzählter Spaziergangsguide durch London, Edinburgh, Oxford und mehr — Kopfhörer rein, die Welt entdecken.",
     statsTours: "Touren",
     statsCities: "Städte",
     statsFrom: "ab",
@@ -229,7 +229,7 @@ const de: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — demnächst",
-    body: "Wir arbeiten noch an der StoryStep-Tour für {{city}}. Schau bald wieder vorbei — in der Zwischenzeit warten London, Paris und Oxford darauf, entdeckt zu werden.",
+    body: "Wir arbeiten noch an der StoryStep-Tour für {{city}}. Schau bald wieder vorbei — in der Zwischenzeit warten London, Edinburgh und Oxford darauf, entdeckt zu werden.",
     browseAvailable: "Verfügbare Touren ansehen",
     back: "Zurück",
   },
@@ -260,7 +260,7 @@ const de: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: KI-erzählte Stadtspaziergänge durch London, Paris & Oxford",
+    home: "StoryStep: KI-erzählte Stadtspaziergänge durch London, Edinburgh & Oxford",
     tour: "{{tour}}: Audio-Stadtspaziergang durch {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

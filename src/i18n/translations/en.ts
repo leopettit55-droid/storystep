@@ -56,7 +56,7 @@ const en = {
   },
 
   home: {
-    heroSubtitle: "Your AI-narrated walking guide to London, Paris, Oxford and more — headphones in, explore the world.",
+    heroSubtitle: "Your AI-narrated walking guide to London, Edinburgh, Oxford and more — headphones in, explore the world.",
     statsTours: "tours",
     statsCities: "cities",
     statsFrom: "from",
@@ -260,7 +260,7 @@ const en = {
   },
 
   pageTitle: {
-    home: "StoryStep: AI-narrated walking tours of London, Paris & Oxford",
+    home: "StoryStep: AI-narrated walking tours of London, Edinburgh & Oxford",
     tour: "{{tour}}: audio walking tour of {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },
@@ -490,7 +490,7 @@ const en = {
 
   comingSoonScreen: {
     title: "{{city}} — coming soon",
-    body: "We're still building StoryStep's walking tour for {{city}}. Check back soon — in the meantime, London, Paris, and Oxford are ready to explore.",
+    body: "We're still building StoryStep's walking tour for {{city}}. Check back soon — in the meantime, London, Edinburgh, and Oxford are ready to explore.",
     browseAvailable: "Browse available tours",
     back: "Back",
   },
