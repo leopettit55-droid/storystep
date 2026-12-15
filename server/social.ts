@@ -18,6 +18,8 @@ export interface Env {
   GOOGLE_TTS_API_KEY?: string;
   /** Confirms tour payments (server/purchases.ts). Secret, like the keys above. */
   STRIPE_SECRET_KEY?: string;
+  /** Opens the private feedback page (functions/admin/feedback.ts). Secret, at least 12 characters. */
+  FEEDBACK_PASSWORD?: string;
 }
 
 export interface TourMeta {
@@ -62,13 +64,13 @@ function base64url(bytes: Uint8Array): string {
 
 export const randomId = (bytes: number) => base64url(crypto.getRandomValues(new Uint8Array(bytes)));
 
-async function sha256Hex(s: string): Promise<string> {
+export async function sha256Hex(s: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
   return [...digest].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** Compares without stopping at the first difference, so timing gives nothing away. */
-function sameText(a: string, b: string): boolean {
+export function sameText(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);

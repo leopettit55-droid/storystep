@@ -21,7 +21,6 @@ const en = {
   },
 
   landing: {
-    exploreButton: "Explore",
     comingSoon: "Coming soon",
   },
 
@@ -55,7 +54,17 @@ const en = {
     mapAppOnly: "The 3D map is on the web version, at storystep.site. Restaurants are coming soon.",
   },
 
+  tourFeedback: {
+    question: "Enjoying the tour so far?",
+    up: "Thumbs up",
+    down: "Thumbs down",
+    skip: "Skip",
+    thanks: "Thanks!",
+  },
+
   home: {
+    tagline: "Walking tours that tell the story of every street.",
+    exploreTours: "Explore tours",
     heroSubtitle: "Your AI-narrated walking guide to London, Edinburgh, Oxford and more — headphones in, explore the world.",
     statsTours: "tours",
     statsCities: "cities",
@@ -99,6 +108,8 @@ const en = {
   },
 
   tours: {
+    viewTour: "View tour",
+    allCities: "All",
     title: "Tours",
     subtitle: "Pick a neighbourhood. Put your headphones in, walk, and let it guide you.",
     moreCitiesTitle: "More cities",

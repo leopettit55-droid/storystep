@@ -80,7 +80,7 @@ export default function MainTabNavigator() {
       <Tab.Screen name="Tours" component={AreaSelectScreen} />
       <Tab.Screen name="Account" component={AccountScreen} />
       <Tab.Screen name="Help" component={HelpScreen} />
-      {/* FoodStep has no tabs of its own: it's reached from the landing podium and the top bar. */}
+      {/* FoodStep has no tabs of its own: it's reached by its own address. */}
       <Tab.Screen name="FoodStep" component={FoodStepScreen} options={HIDDEN_TAB} />
       <Tab.Screen name="FoodStepCity" component={FoodStepCityScreen} options={HIDDEN_TAB} />
       <Tab.Screen name="FoodStepMap" component={FoodStepMapScreen} options={HIDDEN_TAB} />

@@ -16,8 +16,8 @@ export default function FoodStepScreen() {
       title={t("foodStep.title")}
       subtitle={t("foodStep.subtitle")}
       sectionTitle={t("foodStep.citiesTitle")}
-      // Back to the landing podium, where FoodStep was picked.
-      onBack={() => navigation.navigate("Home", { intro: true })}
+      // Back to the home page.
+      onBack={() => navigation.navigate("Home")}
       items={FOODSTEP_CITIES.map((city) => ({
         id: city.id,
         title: city.name,

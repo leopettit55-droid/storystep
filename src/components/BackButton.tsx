@@ -15,14 +15,13 @@ interface Props {
   style?: StyleProp<ViewStyle>;
   /** Instead of going back a screen. */
   onPress?: () => void;
-  /** Back to the landing podium (StoryStep, FoodStep, BeerStep). Web only —
-   * the app has no podium, so there it goes back a screen as usual. */
-  toPodium?: boolean;
+  /** To the home page instead of back a screen. Web only: the apps go back as usual. */
+  toHome?: boolean;
 }
 
 /** Every stack screen pushed with headerShown:false needs its own way back —
  * there's no native header chevron to fall back on. */
-export default function BackButton({ variant = "floating", style, onPress, toPodium }: Props) {
+export default function BackButton({ variant = "floating", style, onPress, toHome }: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -32,13 +31,13 @@ export default function BackButton({ variant = "floating", style, onPress, toPod
       style={[variant === "floating" ? styles.floating : styles.inline, style]}
       onPress={
         onPress ??
-        (toPodium && Platform.OS === "web"
-          ? () => navigation.navigate("MainTabs", { screen: "Home", params: { intro: true } })
+        (toHome && Platform.OS === "web"
+          ? () => navigation.navigate("MainTabs", { screen: "Home" })
           : () => navigation.goBack())
       }
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={toPodium ? "Back to podium" : "Back"}
+      accessibilityLabel={toHome ? "Home" : "Back"}
     >
       <Ionicons
         name="chevron-back"

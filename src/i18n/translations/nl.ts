@@ -22,11 +22,17 @@ const nl: PartialTranslationDict = {
     title: "Kies een taal",
   },
 
-  landing: {
-    exploreButton: "Ontdekken",
+  tourFeedback: {
+    question: "Vind je de tour leuk tot nu toe?",
+    up: "Duim omhoog",
+    down: "Duim omlaag",
+    skip: "Overslaan",
+    thanks: "Bedankt!",
   },
 
   home: {
+    tagline: "Wandeltours die het verhaal van elke straat vertellen.",
+    exploreTours: "Ontdek tours",
     heroSubtitle: "Jouw AI-verteld wandelgids voor Londen, Edinburgh, Oxford en meer — koptelefoon op, ontdek de wereld.",
     statsTours: "tours",
     statsCities: "steden",
@@ -70,6 +76,8 @@ const nl: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Bekijk tour",
+    allCities: "Alle",
     completed: "Voltooid",
     title: "Tours",
     subtitle: "Kies een buurt. Koptelefoon op, lopen, en laat je leiden.",

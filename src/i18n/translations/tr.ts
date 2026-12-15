@@ -22,11 +22,17 @@ const tr: PartialTranslationDict = {
     title: "Bir dil seçin",
   },
 
-  landing: {
-    exploreButton: "Keşfet",
+  tourFeedback: {
+    question: "Turdan şu ana kadar memnun musunuz?",
+    up: "Beğendim",
+    down: "Beğenmedim",
+    skip: "Geç",
+    thanks: "Teşekkürler!",
   },
 
   home: {
+    tagline: "Her sokağın hikâyesini anlatan yürüyüş turları.",
+    exploreTours: "Turları keşfet",
     heroSubtitle: "Londra, Edinburgh, Oxford ve daha fazlası için yapay zekâ anlatımlı yürüyüş rehberiniz — kulaklığı tak, dünyayı keşfet.",
     statsTours: "tur",
     statsCities: "şehir",
@@ -70,6 +76,8 @@ const tr: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Turu gör",
+    allCities: "Tümü",
     completed: "Tamamlandı",
     title: "Turlar",
     subtitle: "Bir semt seçin. Kulaklığı takın, yürüyün ve size rehberlik etsin.",

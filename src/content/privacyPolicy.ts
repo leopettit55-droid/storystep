@@ -51,7 +51,10 @@ export const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       "the tours you start and finish, and general details such as your device type, browser, approximate area " +
       "(city or country, worked out from your IP address) and how you found the website. If you have an account, " +
       "this is linked to your account name and a scrambled code made from your email, never the email itself. " +
-      "If you tap No thanks, none of this is collected. We don't use advertising or crash-reporting tools.",
+      "If you tap No thanks, none of this is collected. We don't use advertising or crash-reporting tools.\n\n" +
+      "Tour feedback: part-way through a tour we ask if you're enjoying it. Your answer (thumbs up, thumbs down or " +
+      "skipped) is saved on our server with the tour, the stop, the date and time, and a random code for that walk. " +
+      "It isn't linked to your name, email, account or location.",
   },
   {
     heading: "How we use this information",

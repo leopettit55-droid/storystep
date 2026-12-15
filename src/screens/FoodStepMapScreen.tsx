@@ -21,7 +21,7 @@ export default function FoodStepMapScreen() {
       subtitle={t("foodStep.mapAppOnly")}
       sectionTitle=""
       items={[]}
-      onBack={() => navigation.navigate("Home", { intro: true })}
+      onBack={() => navigation.navigate("Home")}
     />
   );
 }

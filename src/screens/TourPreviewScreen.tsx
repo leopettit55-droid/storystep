@@ -80,7 +80,7 @@ export default function TourPreviewScreen() {
   if (!area) {
     return (
       <SafeAreaView style={styles.container}>
-        <BackButton variant="inline" style={styles.notFoundBack} toPodium />
+        <BackButton variant="inline" style={styles.notFoundBack} toHome />
         <Text style={styles.title}>{t("tourPreview.areaNotFound")}</Text>
       </SafeAreaView>
     );
@@ -154,7 +154,10 @@ export default function TourPreviewScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <BackButton toPodium />
+      {/* Opened from a link there's nothing to go back to, so the Tours page instead. */}
+      <BackButton
+        onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("MainTabs", { screen: "Tours" }))}
+      />
       <RouteMap
         style={styles.map}
         region={{

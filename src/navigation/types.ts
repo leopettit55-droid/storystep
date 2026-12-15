@@ -3,13 +3,12 @@ import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 export type MainTabParamList = {
-  /** intro: show the landing podium again, even if it was already seen this visit. */
-  Home: { intro?: boolean } | undefined;
+  Home: undefined;
   Map: undefined;
   Tours: undefined;
   Account: undefined;
   Help: undefined;
-  /** FoodStep's city picker. Hidden from the tab bars; reached from the landing podium. */
+  /** FoodStep's city picker. Hidden from the tab bars; reached by its own address. */
   FoodStep: undefined;
   /** A FoodStep city's cuisines. */
   FoodStepCity: { cityId: string };

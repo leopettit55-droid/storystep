@@ -22,11 +22,17 @@ const sv: PartialTranslationDict = {
     title: "Välj ett språk",
   },
 
-  landing: {
-    exploreButton: "Utforska",
+  tourFeedback: {
+    question: "Gillar du turen hittills?",
+    up: "Tummen upp",
+    down: "Tummen ner",
+    skip: "Hoppa över",
+    thanks: "Tack!",
   },
 
   home: {
+    tagline: "Stadsvandringar som berättar varje gatas historia.",
+    exploreTours: "Utforska turer",
     heroSubtitle: "Din AI-berättade promenadguide till London, Edinburgh, Oxford och fler städer — sätt på hörlurarna och utforska världen.",
     statsTours: "turer",
     statsCities: "städer",
@@ -70,6 +76,8 @@ const sv: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Visa tur",
+    allCities: "Alla",
     completed: "Klar",
     title: "Turer",
     subtitle: "Välj ett område. Sätt på hörlurarna, gå, och låt dig guidas.",

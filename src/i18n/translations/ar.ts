@@ -22,11 +22,17 @@ const ar: PartialTranslationDict = {
     title: "اختر لغة",
   },
 
-  landing: {
-    exploreButton: "استكشف",
+  tourFeedback: {
+    question: "هل تستمتع بالجولة حتى الآن؟",
+    up: "أعجبتني",
+    down: "لم تعجبني",
+    skip: "تخطٍّ",
+    thanks: "شكرًا!",
   },
 
   home: {
+    tagline: "جولات سيرًا على الأقدام تروي قصة كل شارع.",
+    exploreTours: "استكشف الجولات",
     heroSubtitle: "دليلك للمشي مع سرد بالذكاء الاصطناعي في لندن وإدنبرة وأكسفورد وأكثر — ضع سماعاتك واستكشف العالم.",
     statsTours: "جولة",
     statsCities: "مدينة",
@@ -70,6 +76,8 @@ const ar: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "عرض الجولة",
+    allCities: "الكل",
     completed: "مكتملة",
     title: "الجولات",
     subtitle: "اختر حيًا. ضع سماعاتك، وامشِ، ودع التطبيق يرشدك.",

@@ -22,11 +22,17 @@ const pl: PartialTranslationDict = {
     title: "Wybierz język",
   },
 
-  landing: {
-    exploreButton: "Odkrywaj",
+  tourFeedback: {
+    question: "Podoba Ci się dotychczasowa wycieczka?",
+    up: "Podoba mi się",
+    down: "Nie podoba mi się",
+    skip: "Pomiń",
+    thanks: "Dziękujemy!",
   },
 
   home: {
+    tagline: "Piesze wycieczki, które opowiadają historię każdej ulicy.",
+    exploreTours: "Przeglądaj wycieczki",
     heroSubtitle: "Twój przewodnik spacerowy z narracją AI po Londynie, Edynburgu, Oksfordzie i innych miastach — załóż słuchawki i odkrywaj świat.",
     statsTours: "wycieczek",
     statsCities: "miasta",
@@ -70,6 +76,8 @@ const pl: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Zobacz wycieczkę",
+    allCities: "Wszystkie",
     completed: "Ukończono",
     title: "Wycieczki",
     subtitle: "Wybierz dzielnicę. Załóż słuchawki, idź i daj się poprowadzić.",
