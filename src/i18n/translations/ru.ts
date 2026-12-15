@@ -24,8 +24,7 @@ const ru: PartialTranslationDict = {
 
   tourFeedback: {
     question: "Вам нравится тур?",
-    up: "Нравится",
-    down: "Не нравится",
+    stars: "{{count}} из 5 звёзд",
     skip: "Пропустить",
     thanks: "Спасибо!",
   },

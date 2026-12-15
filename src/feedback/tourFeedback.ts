@@ -7,7 +7,7 @@ import { isOnline, subscribeOnline } from "../offline/connectivity";
 import { apiUrl } from "../social/api";
 
 /**
- * Mid-tour feedback: "Enjoying the tour so far?", asked once per tour run when
+ * Mid-tour feedback: "Enjoying the tour so far?" (1 to 5 stars), asked once per tour run when
  * stop 2's story finishes (ActiveTourScreen shows the card). Answers are
  * anonymous: a random code for the run, never an account, name or location.
  *
@@ -19,7 +19,8 @@ import { apiUrl } from "../social/api";
 /** The stop whose story ending brings up the question. */
 export const FEEDBACK_STOP = 2;
 
-export type FeedbackAnswer = "up" | "down" | "skipped";
+/** 1 to 5 stars, or null for "Skip". */
+export type FeedbackRating = number | null;
 
 export interface FeedbackRun {
   runId: string;
@@ -31,7 +32,7 @@ interface PendingAnswer {
   runId: string;
   tourId: string;
   stop: number;
-  answer: FeedbackAnswer;
+  rating: FeedbackRating;
   at: number;
 }
 
@@ -134,10 +135,10 @@ const countsAsVisit = () =>
   !isDemoWalk() || (Platform.OS === "web" && typeof window !== "undefined" && window.location.hostname === "localhost");
 
 /** Keeps the answer and sends it in the background. Never throws and never needs waiting for. */
-export function recordFeedback(area: Area, runId: string, answer: FeedbackAnswer): void {
+export function recordFeedback(area: Area, runId: string, rating: FeedbackRating): void {
   if (!countsAsVisit()) return;
-  track("tour_feedback", { tour_id: area.id, tour_name: area.name, city: area.city, stop: FEEDBACK_STOP, answer, run_id: runId });
-  const item: PendingAnswer = { runId, tourId: area.id, stop: FEEDBACK_STOP, answer, at: Date.now() };
+  track("tour_feedback", { tour_id: area.id, tour_name: area.name, city: area.city, stop: FEEDBACK_STOP, rating, skipped: rating === null, run_id: runId });
+  const item: PendingAnswer = { runId, tourId: area.id, stop: FEEDBACK_STOP, rating, at: Date.now() };
   unsent.push(item);
   void readPending().then(writePending).then(flush).catch(() => {});
 }
