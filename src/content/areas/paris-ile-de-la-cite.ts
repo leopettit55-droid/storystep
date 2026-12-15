@@ -10,7 +10,7 @@ export const parisIleDeLaCite: Area = {
   estimatedDurationMin: 40,
   estimatedDistanceKm: 1.8,
   difficulty: "easy",
-  isContentComplete: true,
+  isContentComplete: false,
   enableInteractiveGuide: true,
   image: require("../../../assets/tours/paris-ile-de-la-cite.jpg"),
   price: { singleTour: 3.99 },

@@ -6,11 +6,11 @@ import { distanceMeters } from "./proximityTracker";
  * long enough not to jitter on GPS noise. Measured from the walker's
  * position ON the path, so it always points along the path itself. */
 const LOOKAHEAD_M = 8;
-/** Phone GPS is routinely 5-15m out between college walls and tall buildings.
+/** Phone GPS is routinely 5-20m out between college walls and tall buildings.
  * Within this distance of the path the walker is treated as being ON it, and
  * the guide follows the path's own direction — aiming from the raw GPS fix
  * instead is what points the guide diagonally into walls and hedges. */
-const SNAP_RADIUS_M = 15;
+const SNAP_RADIUS_M = 20;
 /** How much of the path ahead the ground ribbon draws. */
 const RIBBON_LENGTH_M = 16;
 const RIBBON_STEP_M = 0.75;

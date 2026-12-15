@@ -4,13 +4,16 @@ import { useMemo } from "react";
 import { Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import PressScale from "../components/PressScale";
 import { useLanguage } from "../i18n/LanguageContext";
+import { getAreaById } from "../content";
+import { localizedAreaText } from "../i18n/areaTranslations";
 import { localizedCityName } from "../i18n/cityNames";
 import type { RootStackParamList } from "../navigation/types";
 import { useTheme } from "../ThemeContext";
 import type { ThemeColors } from "../theme";
 
 type Nav = NativeStackNavigationProp<RootStackParamList, "ComingSoon">;
-type RouteProp = { params: { cityName: string } };
+/** cityName: a city from the Tours list. areaId: a tour that isn't released yet, opened by its link. */
+type RouteProp = { params: { cityName?: string; areaId?: string } };
 
 export default function ComingSoonScreen() {
   const navigation = useNavigation<Nav>();
@@ -18,7 +21,9 @@ export default function ComingSoonScreen() {
   const { language, t } = useLanguage();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const city = localizedCityName(params.cityName, language);
+  const area = params.areaId ? getAreaById(params.areaId) : undefined;
+  const city = area ? localizedAreaText(area.id, language, area).name : localizedCityName(params.cityName ?? "", language);
+  const goToTours = () => navigation.navigate("MainTabs", { screen: "Tours" } as never);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -30,12 +35,12 @@ export default function ComingSoonScreen() {
         <PressScale
           style={styles.cta}
           scaleTo={0.95}
-          onPress={() => navigation.navigate("MainTabs", { screen: "Tours" } as never)}
+          onPress={goToTours}
         >
           <Text style={styles.ctaText}>{t("comingSoonScreen.browseAvailable")}</Text>
         </PressScale>
 
-        <Pressable style={styles.backLink} onPress={() => navigation.goBack()}>
+        <Pressable style={styles.backLink} onPress={() => (navigation.canGoBack() ? navigation.goBack() : goToTours())}>
           <Text style={styles.backLinkText}>{t("comingSoonScreen.back")}</Text>
         </Pressable>
       </View>

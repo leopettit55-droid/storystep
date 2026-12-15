@@ -11,6 +11,7 @@ import PressScale from "../components/PressScale";
 import { type Coordinates } from "../content";
 import { bearingDegrees, distanceMeters } from "../geofencing/proximityTracker";
 import { isDemoWalk } from "../demo/demoWalk";
+import { CameraHeadingTracker } from "../geofencing/cameraHeading";
 import { RouteProgress, type LocalOffset } from "../geofencing/routeGuide";
 import { notifyError, notifySuccess } from "../haptics";
 import { primeLandmarkAudio, stopLandmarkSpeech, useLandmarkSpeech } from "../landmark/landmarkSpeech";
@@ -37,6 +38,12 @@ const RIBBON_MAX_POINTS = 64;
 const GUIDE_EASE_PER_S = 4;
 /** How quickly the demo walk's "you" turns to follow the route's bends. */
 const DEMO_TURN_EASE_PER_S = 1.5;
+
+/** How long to wait for a compass reading before saying there isn't one. */
+const COMPASS_WAIT_MS = 4000;
+/** Compasses point to magnetic north; tour paths are drawn from true north.
+ * Only cities where the gap is big enough to see (degrees, east positive). */
+const MAGNETIC_DECLINATION_DEG: Partial<Record<string, number>> = { "Buenos Aires": -10 };
 
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
@@ -150,6 +157,8 @@ export default function ARCameraScreen() {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const userRef = useRef<Coordinates | null>(null);
+  /** No compass reading arrived: the guide stays hidden rather than guess. */
+  const [compassMissing, setCompassMissing] = useState(false);
   const headingRef = useRef<{ deg: number; absolute: boolean }>({ deg: 0, absolute: false });
   const [hud, setHud] = useState<HudInfo>({ distanceText: null, turnText: null, turnAngle: 0 });
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -325,17 +334,15 @@ export default function ARCameraScreen() {
         // button, directly in that tap — requesting it again here would fail
         // (no longer inside a fresh user gesture). We just wire up the
         // listeners; they'll simply stay quiet if consent wasn't granted.
-        // `heading` must update on every single orientation event — freezing
-        // it makes the whole guide look dead. But a plain "deviceorientation"
-        // event's alpha is relative to wherever the phone was pointed when
-        // tracking started, not true north, so we derive heading live from
-        // alpha and keep a calibration offset that snaps to true north
-        // whenever a real compass reading arrives (iOS webkitCompassHeading
-        // on every event; Android via the sparser "deviceorientationabsolute").
+        // CameraHeadingTracker turns the readings into a heading from true north.
         const demo = mode === "tour" && isDemoWalk();
         // deviceHeading: where the phone really points. heading: where it points in
         // the tour's world — the same, except in a demo walk (see tick).
-        const orientation = { heading: 0, deviceHeading: 0, quaternion: new THREE.Quaternion(), headingOffset: 0 };
+        const orientation = { heading: 0, deviceHeading: 0, quaternion: new THREE.Quaternion() };
+        const headingTracker = new CameraHeadingTracker();
+        const declination = MAGNETIC_DECLINATION_DEG[useTourStore.getState().area?.city ?? ""] ?? 0;
+        const compassTimer = setTimeout(() => setCompassMissing(!headingTracker.calibrated), COMPASS_WAIT_MS);
+        cleanupFns.push(() => clearTimeout(compassTimer));
         let screenAngle = (screen.orientation && screen.orientation.angle) || (window as any).orientation || 0;
         const handleOrientationChange = () => {
           screenAngle = (screen.orientation && screen.orientation.angle) || (window as any).orientation || 0;
@@ -344,24 +351,17 @@ export default function ARCameraScreen() {
         cleanupFns.push(() => window.removeEventListener("orientationchange", handleOrientationChange));
 
         const handleOrientation = (event: DeviceOrientationEvent) => {
-          if (typeof event.alpha === "number") {
-            const rawHeading = (360 - event.alpha + 360) % 360;
-            const webkitHeading = (event as any).webkitCompassHeading;
-            const isAbsolute =
-              typeof webkitHeading === "number" || (event as any).absolute === true || event.type === "deviceorientationabsolute";
-            if (isAbsolute) {
-              const trueHeading = typeof webkitHeading === "number" ? webkitHeading : rawHeading;
-              orientation.headingOffset = trueHeading - rawHeading;
-              headingRef.current.absolute = true;
-            }
-            orientation.deviceHeading = (rawHeading + orientation.headingOffset + 360) % 360;
-            if (!demo) orientation.heading = orientation.deviceHeading;
-            headingRef.current.deg = orientation.deviceHeading;
-          }
+          const wasCalibrated = headingTracker.calibrated;
+          headingTracker.add(event, performance.now());
+          if (headingTracker.calibrated && !wasCalibrated) setCompassMissing(false);
+          orientation.deviceHeading = (headingTracker.heading + declination + 360) % 360;
+          if (!demo) orientation.heading = orientation.deviceHeading;
+          headingRef.current.absolute = headingTracker.calibrated;
+          headingRef.current.deg = orientation.deviceHeading;
 
-          const alpha = toRad(event.alpha || 0);
-          const beta = toRad(event.beta || 0);
-          const gamma = toRad(event.gamma || 0);
+          const alpha = toRad(headingTracker.angles.alpha);
+          const beta = toRad(headingTracker.angles.beta);
+          const gamma = toRad(headingTracker.angles.gamma);
           orientation.quaternion = deviceOrientationToQuaternion(alpha, beta, gamma, toRad(screenAngle || 0));
         };
         window.addEventListener("deviceorientationabsolute", handleOrientation as EventListener, true);
@@ -483,6 +483,7 @@ export default function ARCameraScreen() {
         // reads this cached bearing, which doesn't change meaningfully
         // within 400ms of walking.
         let cachedWalkBearing: number | null = null;
+        let guideOffPath = false;
         /** The path ahead from the latest guidance (east/north metres from the walker). */
         let targetAhead: LocalOffset[] | null = null;
         /** What's actually drawn — eased towards targetAhead so the ribbon and
@@ -605,8 +606,10 @@ export default function ARCameraScreen() {
 
           // Until there's an actual GPS-derived path to guide along, showing
           // the penguin/ribbon planted in front of the camera reads as a real
-          // direction when it isn't one yet — hide both instead.
-          const hasGuidance = cachedWalkBearing != null && !!stand;
+          // direction when it isn't one yet — hide both instead. The same goes for
+          // a phone with no compass, and for a walker far from the route, where a
+          // line straight back to it can cross buildings: the prompt covers that.
+          const hasGuidance = cachedWalkBearing != null && !!stand && !guideOffPath && (demo || headingTracker.calibrated);
           guideLine.visible = hasGuidance && count > 1 && state.status !== "complete";
           penguin.visible = hasGuidance;
 
@@ -667,6 +670,13 @@ export default function ARCameraScreen() {
             targetAhead = [0, 4, 8].map((d) => ({ east: Math.sin(b) * d, north: Math.cos(b) * d }));
           }
           cachedWalkBearing = walkBearing;
+          guideOffPath = offPath;
+          const distanceText = tRef.current("arCamera.distanceTo", { distance: Math.round(distance), stop: target.name });
+          // Without a compass there's no telling left from right.
+          if (!demo && !headingTracker.calibrated) {
+            setHud({ distanceText, turnText: null, turnAngle: 0 });
+            return;
+          }
 
           const rel = normalizeAngle(walkBearing - orientation.heading);
           const abs = Math.abs(rel);
@@ -694,7 +704,7 @@ export default function ARCameraScreen() {
           }
 
           setHud({
-            distanceText: tRef.current("arCamera.distanceTo", { distance: Math.round(distance), stop: target.name }),
+            distanceText,
             turnText,
             turnAngle,
           });
@@ -750,10 +760,10 @@ export default function ARCameraScreen() {
               <Text style={styles.modePillText}>Landmark scanner · free</Text>
             </View>
           )}
-          {!params?.orientationGranted && ready && (
+          {compassMissing && ready && !(mode === "tour" && isDemoWalk()) && (
             <View style={styles.compassWarning}>
               <Text style={styles.compassWarningText}>
-                Compass unavailable — {mode === "scanner" ? "identifying by picture and location only" : "guide may not track turns"}
+                Compass unavailable — {mode === "scanner" ? "identifying by picture and location only" : "follow the map for directions"}
               </Text>
             </View>
           )}

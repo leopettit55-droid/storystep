@@ -27,7 +27,7 @@ const sv: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Din AI-berättade promenadguide till London, Paris, Oxford och fler städer — sätt på hörlurarna och utforska världen.",
+    heroSubtitle: "Din AI-berättade promenadguide till London, Edinburgh, Oxford och fler städer — sätt på hörlurarna och utforska världen.",
     statsTours: "turer",
     statsCities: "städer",
     statsFrom: "från",
@@ -229,7 +229,7 @@ const sv: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — kommer snart",
-    body: "Vi håller fortfarande på att bygga StoryStep-promenadturen för {{city}}. Kom tillbaka snart — under tiden är London, Paris och Oxford redo att utforskas.",
+    body: "Vi håller fortfarande på att bygga StoryStep-promenadturen för {{city}}. Kom tillbaka snart — under tiden är London, Edinburgh och Oxford redo att utforskas.",
     browseAvailable: "Bläddra bland tillgängliga turer",
     back: "Tillbaka",
   },
@@ -260,7 +260,7 @@ const sv: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: AI-berättade stadsvandringar i London, Paris och Oxford",
+    home: "StoryStep: AI-berättade stadsvandringar i London, Edinburgh och Oxford",
     tour: "{{tour}}: ljudvandring i {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

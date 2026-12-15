@@ -27,7 +27,7 @@ const hi: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "लंदन, पेरिस, ऑक्सफ़र्ड और अन्य शहरों के लिए आपका AI-वर्णित पैदल गाइड — हेडफ़ोन लगाएँ, दुनिया एक्सप्लोर करें।",
+    heroSubtitle: "लंदन, एडिनबरा, ऑक्सफ़र्ड और अन्य शहरों के लिए आपका AI-वर्णित पैदल गाइड — हेडफ़ोन लगाएँ, दुनिया एक्सप्लोर करें।",
     statsTours: "टूर",
     statsCities: "शहर",
     statsFrom: "से",
@@ -229,7 +229,7 @@ const hi: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — जल्द आ रहा है",
-    body: "हम अभी भी {{city}} के लिए StoryStep का पैदल टूर बना रहे हैं। जल्द ही फिर देखें — तब तक, लंदन, पेरिस और ऑक्सफ़र्ड घूमने के लिए तैयार हैं।",
+    body: "हम अभी भी {{city}} के लिए StoryStep का पैदल टूर बना रहे हैं। जल्द ही फिर देखें — तब तक, लंदन, एडिनबरा और ऑक्सफ़र्ड घूमने के लिए तैयार हैं।",
     browseAvailable: "उपलब्ध टूर देखें",
     back: "पीछे",
   },
@@ -260,7 +260,7 @@ const hi: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: लंदन, पेरिस और ऑक्सफ़ोर्ड के AI-वर्णित पैदल टूर",
+    home: "StoryStep: लंदन, एडिनबरा और ऑक्सफ़ोर्ड के AI-वर्णित पैदल टूर",
     tour: "{{tour}}: {{city}} का ऑडियो पैदल टूर | StoryStep",
     section: "{{section}} | StoryStep",
   },

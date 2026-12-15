@@ -27,7 +27,7 @@ const nl: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Jouw AI-verteld wandelgids voor Londen, Parijs, Oxford en meer — koptelefoon op, ontdek de wereld.",
+    heroSubtitle: "Jouw AI-verteld wandelgids voor Londen, Edinburgh, Oxford en meer — koptelefoon op, ontdek de wereld.",
     statsTours: "tours",
     statsCities: "steden",
     statsFrom: "vanaf",
@@ -229,7 +229,7 @@ const nl: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — binnenkort",
-    body: "We werken nog aan de StoryStep-wandeltour voor {{city}}. Kom snel terug — ondertussen staan Londen, Parijs en Oxford klaar om te ontdekken.",
+    body: "We werken nog aan de StoryStep-wandeltour voor {{city}}. Kom snel terug — ondertussen staan Londen, Edinburgh en Oxford klaar om te ontdekken.",
     browseAvailable: "Bekijk beschikbare tours",
     back: "Terug",
   },
@@ -260,7 +260,7 @@ const nl: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: door AI vertelde wandeltours door Londen, Parijs & Oxford",
+    home: "StoryStep: door AI vertelde wandeltours door Londen, Edinburgh & Oxford",
     tour: "{{tour}}: audiowandeltour door {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

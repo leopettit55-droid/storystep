@@ -27,7 +27,7 @@ const ja: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "AIナレーション付きのロンドン、パリ、オックスフォードなどの徒歩ツアーガイド——ヘッドホンをつけて、世界を探索しよう。",
+    heroSubtitle: "AIナレーション付きのロンドン、エディンバラ、オックスフォードなどの徒歩ツアーガイド——ヘッドホンをつけて、世界を探索しよう。",
     statsTours: "ツアー",
     statsCities: "都市",
     statsFrom: "〜",
@@ -229,7 +229,7 @@ const ja: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — 近日公開",
-    body: "{{city}}のStoryStepウォーキングツアーは現在準備中です。またのご確認をお待ちしております——その間、ロンドン、パリ、オックスフォードのツアーをお楽しみいただけます。",
+    body: "{{city}}のStoryStepウォーキングツアーは現在準備中です。またのご確認をお待ちしております——その間、ロンドン、エディンバラ、オックスフォードのツアーをお楽しみいただけます。",
     browseAvailable: "利用可能なツアーを見る",
     back: "戻る",
   },
@@ -260,7 +260,7 @@ const ja: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep：AIが語るロンドン・パリ・オックスフォードの徒歩ツアー",
+    home: "StoryStep：AIが語るロンドン・エディンバラ・オックスフォードの徒歩ツアー",
     tour: "{{tour}}：{{city}}のオーディオ徒歩ツアー | StoryStep",
     section: "{{section}} | StoryStep",
   },

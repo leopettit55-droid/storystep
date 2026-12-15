@@ -27,7 +27,7 @@ const it: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "La tua guida a piedi narrata dall'IA a Londra, Parigi, Oxford e oltre — cuffie e via, esplora il mondo.",
+    heroSubtitle: "La tua guida a piedi narrata dall'IA a Londra, Edimburgo, Oxford e oltre — cuffie e via, esplora il mondo.",
     statsTours: "tour",
     statsCities: "città",
     statsFrom: "da",
@@ -229,7 +229,7 @@ const it: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — prossimamente",
-    body: "Stiamo ancora preparando il tour a piedi di StoryStep per {{city}}. Torna presto — nel frattempo Londra, Parigi e Oxford sono pronte da esplorare.",
+    body: "Stiamo ancora preparando il tour a piedi di StoryStep per {{city}}. Torna presto — nel frattempo Londra, Edimburgo e Oxford sono pronte da esplorare.",
     browseAvailable: "Sfoglia i tour disponibili",
     back: "Indietro",
   },
@@ -260,7 +260,7 @@ const it: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: tour a piedi narrati dall'IA a Londra, Parigi e Oxford",
+    home: "StoryStep: tour a piedi narrati dall'IA a Londra, Edimburgo e Oxford",
     tour: "{{tour}}: tour audio a piedi di {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

@@ -27,7 +27,7 @@ const ko: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "런던, 파리, 옥스퍼드 등을 위한 AI 내레이션 도보 가이드 — 헤드폰을 끼고 세상을 탐험하세요.",
+    heroSubtitle: "런던, 에든버러, 옥스퍼드 등을 위한 AI 내레이션 도보 가이드 — 헤드폰을 끼고 세상을 탐험하세요.",
     statsTours: "투어",
     statsCities: "도시",
     statsFrom: "부터",
@@ -229,7 +229,7 @@ const ko: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — 출시 예정",
-    body: "{{city}}의 StoryStep 도보 투어를 아직 준비 중입니다. 곧 다시 확인해 주세요 — 그동안 런던, 파리, 옥스퍼드 투어를 이용하실 수 있습니다.",
+    body: "{{city}}의 StoryStep 도보 투어를 아직 준비 중입니다. 곧 다시 확인해 주세요 — 그동안 런던, 에든버러, 옥스퍼드 투어를 이용하실 수 있습니다.",
     browseAvailable: "이용 가능한 투어 보기",
     back: "이전",
   },
@@ -260,7 +260,7 @@ const ko: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: AI가 들려주는 런던·파리·옥스퍼드 도보 투어",
+    home: "StoryStep: AI가 들려주는 런던·에든버러·옥스퍼드 도보 투어",
     tour: "{{tour}}: {{city}} 오디오 도보 투어 | StoryStep",
     section: "{{section}} | StoryStep",
   },

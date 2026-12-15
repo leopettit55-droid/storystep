@@ -27,7 +27,7 @@ const fr: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "Votre guide de balades narré par IA à Londres, Paris, Oxford et plus encore — écouteurs branchés, partez explorer le monde.",
+    heroSubtitle: "Votre guide de balades narré par IA à Londres, Édimbourg, Oxford et plus encore — écouteurs branchés, partez explorer le monde.",
     statsTours: "parcours",
     statsCities: "villes",
     statsFrom: "dès",
@@ -231,7 +231,7 @@ const fr: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — bientôt disponible",
-    body: "Le parcours à pied StoryStep pour {{city}} est encore en préparation. Revenez bientôt — en attendant, Londres, Paris et Oxford sont prêts à explorer.",
+    body: "Le parcours à pied StoryStep pour {{city}} est encore en préparation. Revenez bientôt — en attendant, Londres, Édimbourg et Oxford sont prêts à explorer.",
     browseAvailable: "Voir les parcours disponibles",
     back: "Retour",
   },
@@ -262,7 +262,7 @@ const fr: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep : visites à pied narrées par IA à Londres, Paris et Oxford",
+    home: "StoryStep : visites à pied narrées par IA à Londres, Édimbourg et Oxford",
     tour: "{{tour}} : visite audio à pied de {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },

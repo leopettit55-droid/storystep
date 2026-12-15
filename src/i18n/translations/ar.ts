@@ -27,7 +27,7 @@ const ar: PartialTranslationDict = {
   },
 
   home: {
-    heroSubtitle: "دليلك للمشي مع سرد بالذكاء الاصطناعي في لندن وباريس وأكسفورد وأكثر — ضع سماعاتك واستكشف العالم.",
+    heroSubtitle: "دليلك للمشي مع سرد بالذكاء الاصطناعي في لندن وإدنبرة وأكسفورد وأكثر — ضع سماعاتك واستكشف العالم.",
     statsTours: "جولة",
     statsCities: "مدينة",
     statsFrom: "من",
@@ -229,7 +229,7 @@ const ar: PartialTranslationDict = {
 
   comingSoonScreen: {
     title: "{{city}} — قريبًا",
-    body: "لا نزال نعمل على جولة StoryStep للمشي في {{city}}. تحقق مرة أخرى قريبًا — في هذه الأثناء، لندن وباريس وأكسفورد جاهزة للاستكشاف.",
+    body: "لا نزال نعمل على جولة StoryStep للمشي في {{city}}. تحقق مرة أخرى قريبًا — في هذه الأثناء، لندن وإدنبرة وأكسفورد جاهزة للاستكشاف.",
     browseAvailable: "تصفح الجولات المتاحة",
     back: "السابق",
   },
@@ -260,7 +260,7 @@ const ar: PartialTranslationDict = {
   },
 
   pageTitle: {
-    home: "StoryStep: جولات سير بصوت راوٍ بالذكاء الاصطناعي في لندن وباريس وأكسفورد",
+    home: "StoryStep: جولات سير بصوت راوٍ بالذكاء الاصطناعي في لندن وإدنبرة وأكسفورد",
     tour: "{{tour}}: جولة سير صوتية في {{city}} | StoryStep",
     section: "{{section}} | StoryStep",
   },
