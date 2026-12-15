@@ -22,11 +22,17 @@ const ja: PartialTranslationDict = {
     title: "言語を選択",
   },
 
-  landing: {
-    exploreButton: "探索する",
+  tourFeedback: {
+    question: "ここまでのツアーはいかがですか？",
+    up: "良い",
+    down: "良くない",
+    skip: "スキップ",
+    thanks: "ありがとうございます！",
   },
 
   home: {
+    tagline: "街角の物語をたどるウォーキングツアー。",
+    exploreTours: "ツアーを探す",
     heroSubtitle: "AIナレーション付きのロンドン、エディンバラ、オックスフォードなどの徒歩ツアーガイド——ヘッドホンをつけて、世界を探索しよう。",
     statsTours: "ツアー",
     statsCities: "都市",
@@ -70,6 +76,8 @@ const ja: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "ツアーを見る",
+    allCities: "すべて",
     completed: "完了",
     title: "ツアー",
     subtitle: "エリアを選んで、ヘッドホンをつけて歩くだけ。あとは案内にお任せください。",

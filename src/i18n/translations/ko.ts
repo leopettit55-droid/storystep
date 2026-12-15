@@ -22,11 +22,17 @@ const ko: PartialTranslationDict = {
     title: "언어 선택",
   },
 
-  landing: {
-    exploreButton: "탐험하기",
+  tourFeedback: {
+    question: "지금까지 투어가 마음에 드시나요?",
+    up: "좋아요",
+    down: "별로예요",
+    skip: "건너뛰기",
+    thanks: "감사합니다!",
   },
 
   home: {
+    tagline: "거리마다 담긴 이야기를 들려주는 도보 투어.",
+    exploreTours: "투어 둘러보기",
     heroSubtitle: "런던, 에든버러, 옥스퍼드 등을 위한 AI 내레이션 도보 가이드 — 헤드폰을 끼고 세상을 탐험하세요.",
     statsTours: "투어",
     statsCities: "도시",
@@ -70,6 +76,8 @@ const ko: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "투어 보기",
+    allCities: "전체",
     completed: "완료",
     title: "투어",
     subtitle: "동네를 선택하고, 헤드폰을 끼고 걸으며 안내를 따라가세요.",

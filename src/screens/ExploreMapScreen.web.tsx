@@ -195,7 +195,7 @@ export default function ExploreMapScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.overlayTop}>
-        <BackButton variant="inline" toPodium />
+        <BackButton variant="inline" toHome />
         <Text style={styles.title}>{t("map.title")}</Text>
         <Text style={styles.subtitle}>{t("map.subtitle")}</Text>
 

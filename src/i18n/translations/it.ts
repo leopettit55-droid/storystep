@@ -22,11 +22,17 @@ const it: PartialTranslationDict = {
     title: "Scegli una lingua",
   },
 
-  landing: {
-    exploreButton: "Esplora",
+  tourFeedback: {
+    question: "Ti sta piacendo il tour?",
+    up: "Mi piace",
+    down: "Non mi piace",
+    skip: "Salta",
+    thanks: "Grazie!",
   },
 
   home: {
+    tagline: "Tour a piedi che raccontano la storia di ogni strada.",
+    exploreTours: "Esplora i tour",
     heroSubtitle: "La tua guida a piedi narrata dall'IA a Londra, Edimburgo, Oxford e oltre — cuffie e via, esplora il mondo.",
     statsTours: "tour",
     statsCities: "città",
@@ -70,6 +76,8 @@ const it: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Vedi il tour",
+    allCities: "Tutte",
     completed: "Completato",
     title: "Tour",
     subtitle: "Scegli un quartiere. Metti le cuffie, cammina e lasciati guidare.",

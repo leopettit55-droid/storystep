@@ -22,11 +22,17 @@ const th: PartialTranslationDict = {
     title: "เลือกภาษา",
   },
 
-  landing: {
-    exploreButton: "สำรวจ",
+  tourFeedback: {
+    question: "คุณชอบทัวร์นี้ไหมจนถึงตอนนี้?",
+    up: "ชอบ",
+    down: "ไม่ชอบ",
+    skip: "ข้าม",
+    thanks: "ขอบคุณ!",
   },
 
   home: {
+    tagline: "ทัวร์เดินเท้าที่เล่าเรื่องราวของทุกถนน",
+    exploreTours: "สำรวจทัวร์",
     heroSubtitle: "ไกด์เดินชมเมืองพร้อมคำบรรยายจาก AI ในลอนดอน เอดินบะระ อ็อกซ์ฟอร์ด และอีกมากมาย — ใส่หูฟังแล้วออกไปสำรวจโลก",
     statsTours: "ทัวร์",
     statsCities: "เมือง",
@@ -70,6 +76,8 @@ const th: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "ดูทัวร์",
+    allCities: "ทั้งหมด",
     completed: "เสร็จแล้ว",
     title: "ทัวร์",
     subtitle: "เลือกย่านที่ต้องการ ใส่หูฟัง เดิน แล้วให้แอปพาคุณไป",

@@ -22,11 +22,17 @@ const pt: PartialTranslationDict = {
     title: "Escolher um idioma",
   },
 
-  landing: {
-    exploreButton: "Explorar",
+  tourFeedback: {
+    question: "Está a gostar do passeio até agora?",
+    up: "Gosto",
+    down: "Não gosto",
+    skip: "Saltar",
+    thanks: "Obrigado!",
   },
 
   home: {
+    tagline: "Passeios a pé que contam a história de cada rua.",
+    exploreTours: "Explorar passeios",
     heroSubtitle: "O seu guia de passeios a pé narrado por IA em Londres, Edimburgo, Oxford e muito mais — auscultadores postos, explore o mundo.",
     statsTours: "passeios",
     statsCities: "cidades",
@@ -70,6 +76,8 @@ const pt: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Ver passeio",
+    allCities: "Todas",
     completed: "Concluído",
     title: "Passeios",
     subtitle: "Escolha um bairro. Ponha os auscultadores, caminhe e deixe-se guiar.",

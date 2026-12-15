@@ -22,11 +22,17 @@ const ru: PartialTranslationDict = {
     title: "Выберите язык",
   },
 
-  landing: {
-    exploreButton: "Исследовать",
+  tourFeedback: {
+    question: "Вам нравится тур?",
+    up: "Нравится",
+    down: "Не нравится",
+    skip: "Пропустить",
+    thanks: "Спасибо!",
   },
 
   home: {
+    tagline: "Пешие туры, которые рассказывают историю каждой улицы.",
+    exploreTours: "Смотреть туры",
     heroSubtitle: "Пешеходный гид с ИИ-озвучкой по Лондону, Эдинбургу, Оксфорду и другим городам — наденьте наушники и исследуйте мир.",
     statsTours: "туров",
     statsCities: "города",
@@ -70,6 +76,8 @@ const ru: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Открыть тур",
+    allCities: "Все",
     completed: "Пройдено",
     title: "Туры",
     subtitle: "Выберите район. Наденьте наушники, идите — и следуйте за подсказками.",

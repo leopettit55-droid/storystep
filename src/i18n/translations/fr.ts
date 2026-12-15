@@ -22,11 +22,17 @@ const fr: PartialTranslationDict = {
     title: "Choisir une langue",
   },
 
-  landing: {
-    exploreButton: "Explorer",
+  tourFeedback: {
+    question: "La visite vous plaît jusqu'ici ?",
+    up: "J'aime",
+    down: "Je n'aime pas",
+    skip: "Passer",
+    thanks: "Merci !",
   },
 
   home: {
+    tagline: "Des visites à pied qui racontent l'histoire de chaque rue.",
+    exploreTours: "Découvrir les visites",
     heroSubtitle: "Votre guide de balades narré par IA à Londres, Édimbourg, Oxford et plus encore — écouteurs branchés, partez explorer le monde.",
     statsTours: "parcours",
     statsCities: "villes",
@@ -70,6 +76,8 @@ const fr: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Voir la visite",
+    allCities: "Toutes",
     completed: "Terminé",
     title: "Parcours",
     subtitle: "Choisissez un quartier. Mettez vos écouteurs, marchez, et laissez-vous guider.",

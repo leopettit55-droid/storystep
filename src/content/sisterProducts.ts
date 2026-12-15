@@ -1,5 +1,4 @@
-/** StoryStep's sister products, not live yet. Shown either side of the podium
- * on the landing page and next to the logo in the desktop top bar; the colour
+/** StoryStep's sister products, not live yet. The colour
  * fills their "Coming soon" buttons and their letter circles. */
 export const FOODSTEP_GREEN = "#3CB94F";
 

@@ -10,6 +10,7 @@
  *   POST /api/guide-answer   server/guideAnswer.ts (Ask your guide)
  *   POST /api/foodstep-question  server/foodStepAnswer.ts (FoodStep's Ask your guide)
  *   POST /api/foodstep-intro  server/foodStepIntro.ts (Scout's spoken welcome on a FoodStep map)
+ *   POST /api/tour-feedback  server/tourFeedback.ts (thumbs up/down after stop 2)
  *   GET  /api/purchase       server/purchases.ts (confirms a paid tour with Stripe)
  */
 import { recordCompletion } from "../../server/completions";
@@ -21,6 +22,7 @@ import { getLeaderboard } from "../../server/leaderboard";
 import { handlePhotos } from "../../server/photos";
 import { confirmPurchase } from "../../server/purchases";
 import { cleanName, createUser, error, json, preflight, type Env } from "../../server/social";
+import { recordTourFeedback } from "../../server/tourFeedback";
 
 async function register(env: Env, req: Request): Promise<Response> {
   const body = await req.json<Record<string, unknown>>().catch(() => null);
@@ -53,6 +55,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, waitUntil })
     }
     if (route === "foodstep-intro" && rest.length === 0) {
       return request.method === "POST" ? foodStepIntro(env, request, waitUntil) : error(405, "Use POST");
+    }
+    if (route === "tour-feedback" && rest.length === 0) {
+      return request.method === "POST" ? recordTourFeedback(env, request) : error(405, "Use POST");
     }
     if (route === "purchase" && rest.length === 0) {
       return request.method === "GET" ? confirmPurchase(env, request) : error(405, "Use GET");

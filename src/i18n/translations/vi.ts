@@ -22,11 +22,17 @@ const vi: PartialTranslationDict = {
     title: "Chọn ngôn ngữ",
   },
 
-  landing: {
-    exploreButton: "Khám phá",
+  tourFeedback: {
+    question: "Bạn có thích chuyến tham quan đến lúc này không?",
+    up: "Thích",
+    down: "Không thích",
+    skip: "Bỏ qua",
+    thanks: "Cảm ơn bạn!",
   },
 
   home: {
+    tagline: "Tour đi bộ kể câu chuyện của từng con phố.",
+    exploreTours: "Khám phá tour",
     heroSubtitle: "Hướng dẫn viên đi bộ thuyết minh bằng AI của bạn tại London, Edinburgh, Oxford và nhiều nơi khác — đeo tai nghe vào và khám phá thế giới.",
     statsTours: "tour",
     statsCities: "thành phố",
@@ -70,6 +76,8 @@ const vi: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Xem tour",
+    allCities: "Tất cả",
     completed: "Đã hoàn thành",
     title: "Tour",
     subtitle: "Chọn một khu vực. Đeo tai nghe, đi bộ, và để ứng dụng dẫn đường cho bạn.",

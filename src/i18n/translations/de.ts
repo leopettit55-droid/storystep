@@ -22,11 +22,17 @@ const de: PartialTranslationDict = {
     title: "Sprache wählen",
   },
 
-  landing: {
-    exploreButton: "Entdecken",
+  tourFeedback: {
+    question: "Gefällt dir die Tour bisher?",
+    up: "Daumen hoch",
+    down: "Daumen runter",
+    skip: "Überspringen",
+    thanks: "Danke!",
   },
 
   home: {
+    tagline: "Stadtrundgänge, die die Geschichte jeder Straße erzählen.",
+    exploreTours: "Touren entdecken",
     heroSubtitle: "Dein KI-erzählter Spaziergangsguide durch London, Edinburgh, Oxford und mehr — Kopfhörer rein, die Welt entdecken.",
     statsTours: "Touren",
     statsCities: "Städte",
@@ -70,6 +76,8 @@ const de: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Tour ansehen",
+    allCities: "Alle",
     completed: "Abgeschlossen",
     title: "Touren",
     subtitle: "Wähle ein Viertel. Kopfhörer rein, losgehen, und lass dich führen.",

@@ -22,11 +22,17 @@ const id: PartialTranslationDict = {
     title: "Pilih bahasa",
   },
 
-  landing: {
-    exploreButton: "Jelajahi",
+  tourFeedback: {
+    question: "Apakah Anda menikmati tur ini sejauh ini?",
+    up: "Suka",
+    down: "Tidak suka",
+    skip: "Lewati",
+    thanks: "Terima kasih!",
   },
 
   home: {
+    tagline: "Tur jalan kaki yang menceritakan kisah setiap jalan.",
+    exploreTours: "Jelajahi tur",
     heroSubtitle: "Panduan jalan kaki dengan narasi AI di London, Edinburgh, Oxford, dan lainnya — pasang headphone-mu, jelajahi dunia.",
     statsTours: "tur",
     statsCities: "kota",
@@ -70,6 +76,8 @@ const id: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "Lihat tur",
+    allCities: "Semua",
     completed: "Selesai",
     title: "Tur",
     subtitle: "Pilih sebuah kawasan. Pasang headphone-mu, berjalanlah, dan biarkan dipandu.",

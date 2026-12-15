@@ -39,6 +39,7 @@ import { useHealthStore } from "./src/health/healthPreference";
 import { isTourOffline, useOfflineStore } from "./src/offline/offlineStore";
 import { saveAppShell } from "./src/offline/tourFiles";
 import { useTourStore } from "./src/state/tourStore";
+import { startFeedbackSync } from "./src/feedback/tourFeedback";
 import { localizedAreaText } from "./src/i18n/areaTranslations";
 import { localizedCityName } from "./src/i18n/cityNames";
 import { notifySuccess } from "./src/haptics";
@@ -164,6 +165,7 @@ function AppInner() {
     void startOffline();
     // Finished tours made offline or before signing in get sent when possible.
     startCompletionSync();
+    startFeedbackSync();
     void useHealthStore.getState().load();
   }, []);
   // Usage stats (PostHog, and Google Analytics on the website), only after

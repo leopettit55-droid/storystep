@@ -3,7 +3,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Location from "expo-location";
-import { Animated, Easing, Linking, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, AppState, Easing, Linking, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PressScale from "../components/PressScale";
 import { notifySuccess, tapMedium } from "../haptics";
@@ -66,6 +66,16 @@ import type { ThemeColors } from "../theme";
 import ShareWalkButton from "../components/ShareWalkButton";
 import PubSuggestion from "../components/PubSuggestion";
 import FeedbackCard from "../components/FeedbackCard";
+import TourFeedbackCard from "../components/TourFeedbackCard";
+import {
+  FEEDBACK_STOP,
+  newFeedbackRun,
+  recordFeedback,
+  resumeFeedbackRun,
+  saveFeedbackRun,
+  type FeedbackAnswer,
+  type FeedbackRun,
+} from "../feedback/tourFeedback";
 import SharePhotoCard from "../components/SharePhotoCard";
 import NarrationSubtitle from "../components/NarrationSubtitle";
 import StopDetail, { type StopDetailMode } from "../components/StopDetail";
@@ -120,11 +130,14 @@ export default function ActiveTourScreen() {
   const online = useOnline();
   const savedOffline = useOfflineStore((s) => (area ? s.tours[area.id]?.status === "ready" : false));
   const worksOffline = !!area && (savedOffline || isBundledTour(area));
+  /** The stop whose story just failed, so it isn't treated as having been heard. */
+  const failedStoryRef = useRef<string | null>(null);
   /** A stop whose narration couldn't play: shown briefly while the tour carries on. */
   const [narrationIssue, setNarrationIssue] = useState<{ stop: string; problem: NarrationProblem } | null>(null);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const unsubscribe = subscribeNarrationErrors((waypoint, problem) => {
+      failedStoryRef.current = waypoint.id;
       setNarrationIssue({ stop: waypoint.name, problem });
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => setNarrationIssue(null), 7000);
@@ -213,6 +226,93 @@ export default function ActiveTourScreen() {
   const waitingRef = useRef<string[]>([]);
   /** The stop whose story has started and not yet finished (set before the audio has loaded). */
   const storyRef = useRef<string | null>(null);
+
+  // --- "Enjoying the tour so far?" (once per run, after stop 2) ---
+  const feedbackRun = useRef<FeedbackRun | null>(null);
+  /** The card: hidden, holding the tour until it's answered, or showing while the tour carries on. */
+  const [feedbackCard, setFeedbackCard] = useState<"hidden" | "holding" | "passive">("hidden");
+  const feedbackCardRef = useRef(feedbackCard);
+  feedbackCardRef.current = feedbackCard;
+  /** While the card holds the tour: how to carry on, and any stops reached in the meantime. */
+  const feedbackHold = useRef<{ carryOn: (reached: string[]) => void; reached: string[] } | null>(null);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Handles a stop the walker has reached (set while the tour is running). */
+  const reachStopRef = useRef<((waypointId: string) => void) | null>(null);
+
+  /** Lets a tour held by the card carry on from where it paused. */
+  const releaseFeedbackHold = useCallback(() => {
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = null;
+    const hold = feedbackHold.current;
+    feedbackHold.current = null;
+    hold?.carryOn(hold.reached);
+  }, []);
+
+  /** Shows the card and holds the tour; `carryOn` picks it up again afterwards. */
+  const holdForFeedback = useCallback(
+    (carryOn: (reached: string[]) => void) => {
+      feedbackHold.current = { carryOn, reached: [] };
+      setFeedbackCard("holding");
+      // Nobody's there (say, the phone's in a pocket with its screen on): don't keep the tour waiting.
+      feedbackTimer.current = setTimeout(() => {
+        setFeedbackCard("passive");
+        releaseFeedbackHold();
+      }, FEEDBACK_WAIT_MS);
+    },
+    [releaseFeedbackHold]
+  );
+
+  const handleFeedbackAnswer = (answer: FeedbackAnswer) => {
+    const run = feedbackRun.current;
+    if (!area || !run || run.status === "done") return;
+    feedbackRun.current = { ...run, status: "done" };
+    saveFeedbackRun(area.id, feedbackRun.current);
+    recordFeedback(area, run.runId, answer);
+  };
+  const handleFeedbackDone = () => {
+    setFeedbackCard("hidden");
+    releaseFeedbackHold();
+  };
+
+  // Stop 2 finished while the phone was locked (or the camera guide was open), so the tour
+  // carried on. Ask once this screen is back, pausing any story that's playing.
+  const askWaitingFeedback = useCallback(() => {
+    if (feedbackRun.current?.status !== "due" || feedbackCardRef.current !== "hidden") return;
+    if (AppState.currentState !== "active" || !navigation.isFocused()) return;
+    const tour = useTourStore.getState();
+    if (tour.status === "complete") return;
+    if (duoRef.current) {
+      setFeedbackCard("passive");
+      return;
+    }
+    const wasTouring = tour.status === "touring";
+    const midStory = wasTouring && (isNarrationPlaying() || storyRef.current !== null);
+    if (wasTouring) tour.pause();
+    if (midStory) pauseNarration();
+    holdForFeedback((reached) => {
+      if (wasTouring) useTourStore.getState().resume();
+      if (midStory) resumeNarration();
+      reached.forEach((id) => reachStopRef.current?.(id));
+    });
+  }, [holdForFeedback, navigation]);
+
+  useEffect(() => {
+    const unsubscribeFocus = navigation.addListener("focus", askWaitingFeedback);
+    const appState = AppState.addEventListener("change", (state) => {
+      if (state === "active") askWaitingFeedback();
+      // Locked with the card up: the audio mustn't stay paused in a pocket.
+      else if (state === "background" && feedbackHold.current) {
+        setFeedbackCard("passive");
+        releaseFeedbackHold();
+      }
+    });
+    return () => {
+      unsubscribeFocus();
+      appState.remove();
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+      feedbackHold.current = null;
+    };
+  }, [askWaitingFeedback, navigation, releaseFeedbackHold]);
 
   // Latest language/t for callbacks created once when the tour starts.
   const tRef = useRef(t);
@@ -337,6 +437,11 @@ export default function ActiveTourScreen() {
       if (visitedRef.current.has(waypointId)) return;
       const waypoint = area.route.find((w) => w.id === waypointId);
       if (!waypoint) return;
+      // The feedback card is holding the tour: this stop waits its turn.
+      if (feedbackHold.current) {
+        if (!feedbackHold.current.reached.includes(waypointId)) feedbackHold.current.reached.push(waypointId);
+        return;
+      }
 
       // Compact routes (a college's courtyards sit closer together than GPS
       // can separate) fire stops strictly in order and never talk over the
@@ -403,9 +508,43 @@ export default function ActiveTourScreen() {
       void playWaypointNarration(waypoint, { startAt });
     };
     playStopRef.current = playStop;
+    reachStopRef.current = handleWaypointEnter;
 
     const handleNarrationEnded = () => {
       storyRef.current = null;
+      const ended = loadedNarration()?.waypointId;
+      const run = feedbackRun.current;
+      const heard = ended != null && failedStoryRef.current !== ended;
+      failedStoryRef.current = null;
+      if (run?.status === "waiting" && heard && ended === area.route[FEEDBACK_STOP - 1]?.id) {
+        feedbackRun.current = { ...run, status: "due" };
+        saveFeedbackRun(area.id, feedbackRun.current);
+        if (duoRef.current) {
+          // Pausing one phone would put the two out of step, so the card just appears.
+          askWaitingFeedback();
+        } else if (AppState.currentState === "active" && navigation.isFocused()) {
+          askThenCarryOn();
+          return;
+        }
+        // Otherwise the phone's locked or the camera guide is open: carry on, and ask later.
+      }
+      carryOnAfterStory();
+    };
+
+    /** Holds the tour between stop 2 and whatever comes next. */
+    const askThenCarryOn = () => {
+      pause();
+      holdForFeedback((reached) => {
+        resume();
+        const alreadyWaiting = queuedRef.current !== null || waitingRef.current.some((id) => !visitedRef.current.has(id));
+        if (alreadyWaiting) carryOnAfterStory();
+        const playingBefore = storyRef.current;
+        reached.forEach(handleWaypointEnter);
+        if (!alreadyWaiting && storyRef.current === playingBefore) carryOnAfterStory();
+      });
+    };
+
+    const carryOnAfterStory = () => {
       if (queuedRef.current) {
         handleWaypointEnter(queuedRef.current);
         return;
@@ -432,6 +571,8 @@ export default function ActiveTourScreen() {
 
     (async () => {
       await setupAudioPlayback();
+      // Continuing keeps the run, so someone who has answered isn't asked again.
+      feedbackRun.current = resuming ? await resumeFeedbackRun(area.id) : newFeedbackRun(area.id);
       if (cancelled) return;
 
       setGeofenceEnterHandler(handleWaypointEnter);
@@ -478,11 +619,19 @@ export default function ActiveTourScreen() {
         console.warn("[ActiveTourScreen] location tracking unavailable:", e);
       }
       setAudioReady(true);
+
+      // Left or refreshed before answering: ask now, then point on to the next stop as usual.
+      if (feedbackRun.current?.status === "due" && !cancelled) {
+        const atFeedbackStop = selectCurrentWaypoint(useTourStore.getState())?.id === area.route[FEEDBACK_STOP - 1]?.id;
+        if (atFeedbackStop && storyRef.current === null && !feedbackHold.current) askThenCarryOn();
+        else askWaitingFeedback();
+      }
     })();
 
     return () => {
       cancelled = true;
       playStopRef.current = null;
+      reachStopRef.current = null;
       setAudioReady(false);
       setGeofenceEnterHandler(null);
       setNarrationEndedHandler(null);
@@ -1011,6 +1160,10 @@ export default function ActiveTourScreen() {
       {/* After the controls, so the open chat sheet covers them. */}
       {duoActive && duoFriend && <DuoChat friendName={duoFriend.name} bottom={insets.bottom + 4} />}
 
+      {feedbackCard !== "hidden" && (
+        <TourFeedbackCard blocking={feedbackCard === "holding"} onAnswer={handleFeedbackAnswer} onDone={handleFeedbackDone} />
+      )}
+
       {/* Last, so it covers everything until both phones start together. */}
       {countdown !== null && (
         <View style={styles.countdown} role="timer" aria-label={t("duo.startingIn", { seconds: countdown })}>
@@ -1028,6 +1181,8 @@ const formatKm = (meters: number) => `${(meters / 1000).toFixed(meters < 10_000 
 const DRIFT_LIMIT_S = 2;
 /** A friend this far away while you wait for them "seems stuck". */
 const STUCK_METERS = 500;
+/** The feedback card holds the tour this long; untouched after that, the tour carries on around it. */
+const FEEDBACK_WAIT_MS = 30_000;
 /** Gap between the bottom of the screen (above the safe area) and the play controls. */
 const CONTROLS_BOTTOM = 40;
 /** Room kept above the controls for the narration subtitles (about 4 lines). */

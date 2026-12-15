@@ -22,11 +22,17 @@ const hi: PartialTranslationDict = {
     title: "एक भाषा चुनें",
   },
 
-  landing: {
-    exploreButton: "एक्सप्लोर करें",
+  tourFeedback: {
+    question: "क्या आपको अब तक टूर पसंद आ रहा है?",
+    up: "पसंद है",
+    down: "पसंद नहीं",
+    skip: "छोड़ें",
+    thanks: "धन्यवाद!",
   },
 
   home: {
+    tagline: "हर गली की कहानी सुनाने वाले पैदल टूर।",
+    exploreTours: "टूर देखें",
     heroSubtitle: "लंदन, एडिनबरा, ऑक्सफ़र्ड और अन्य शहरों के लिए आपका AI-वर्णित पैदल गाइड — हेडफ़ोन लगाएँ, दुनिया एक्सप्लोर करें।",
     statsTours: "टूर",
     statsCities: "शहर",
@@ -70,6 +76,8 @@ const hi: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "टूर देखें",
+    allCities: "सभी",
     completed: "पूरा हुआ",
     title: "टूर",
     subtitle: "एक इलाका चुनें। हेडफ़ोन लगाएँ, चलें, और इसे आपको रास्ता दिखाने दें।",

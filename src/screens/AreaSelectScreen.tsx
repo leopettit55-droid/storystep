@@ -1,171 +1,131 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import { useMemo } from "react";
-import {
-  Image,
-  Pressable,
-  Platform,
-  SafeAreaView,
-  SectionList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { FlatList, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useAccountStore } from "../account/accountStore";
-import BackButton from "../components/BackButton";
-import PressScale from "../components/PressScale";
-import { useOfflineStore } from "../offline/offlineStore";
-import { areas } from "../content";
-import type { Area } from "../content";
-import { COMING_SOON_CITIES, type ComingSoonCity } from "../content/comingSoonCities";
+import TourCard from "../components/TourCard";
+import { areas, type Area } from "../content";
+import { COMING_SOON_CITIES } from "../content/comingSoonCities";
+import { tapLight } from "../haptics";
 import { localizedAreaText } from "../i18n/areaTranslations";
 import { localizedCityName } from "../i18n/cityNames";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TabScreenNav } from "../navigation/types";
+import { useOfflineStore } from "../offline/offlineStore";
 import { useTheme } from "../ThemeContext";
-import { CONTENT_MAX_WIDTH, type ThemeColors } from "../theme";
-import { BETA } from "../beta/beta";
+import type { ThemeColors } from "../theme";
 
 type Nav = TabScreenNav<"Tours">;
 
+/** City order on this page; a new city's tours show up once it's added here. */
 const CITIES: Area["city"][] = ["Oxford", "London", "Paris", "Edinburgh", "Dublin", "Glasgow", "Barcelona", "Buenos Aires"];
 
-const DIFFICULTY_KEYS: Record<Area["difficulty"], string> = {
-  easy: "common.easy",
-  moderate: "common.moderate",
-  hard: "common.hard",
-};
+const inCityOrder = CITIES.flatMap((city) => areas.filter((a) => a.city === city));
+const OPEN_TOURS = inCityOrder.filter((a) => a.isContentComplete);
+const UNFINISHED_TOURS = inCityOrder.filter((a) => !a.isContentComplete);
+const OPEN_CITIES = CITIES.filter((city) => OPEN_TOURS.some((a) => a.city === city));
 
-type ListItem = { kind: "area"; area: Area } | { kind: "city"; city: ComingSoonCity };
+const GAP = 20;
+const MAX_WIDTH = 1100;
 
 export default function AreaSelectScreen() {
   const navigation = useNavigation<Nav>();
   const { language, t } = useLanguage();
   const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { width } = useWindowDimensions();
+  const columns = width >= 1000 ? 3 : width >= 680 ? 2 : 1;
   const completedTourIds = useAccountStore((s) => s.completedTourIds);
   const offlineTours = useOfflineStore((s) => s.tours);
-  const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const citySections = CITIES.map((city) => ({
-    title: localizedCityName(city, language),
-    data: areas.filter((a) => a.city === city).map((area): ListItem => ({ kind: "area", area })),
-  })).filter((section) => section.data.length > 0);
+  const [city, setCity] = useState<Area["city"] | null>(null);
+  const [soonOpen, setSoonOpen] = useState(false);
+  const list = useRef<FlatList<Area>>(null);
 
-  const moreCitiesSection = {
-    title: t("tours.moreCitiesTitle"),
-    data: COMING_SOON_CITIES.map((city): ListItem => ({ kind: "city", city })),
+  const tours = city ? OPEN_TOURS.filter((a) => a.city === city) : OPEN_TOURS;
+
+  const chooseCity = (next: Area["city"] | null) => {
+    tapLight();
+    setCity(next);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
   };
 
-  const sections = [...citySections, moreCitiesSection];
+  const openTour = useCallback((areaId: string) => navigation.navigate("TourPreview", { areaId }), [navigation]);
 
-  const renderAreaItem = (item: Area) => {
-    const disabled = !item.isContentComplete;
-    const completed = completedTourIds.includes(item.id);
-    const downloaded = offlineTours[item.id]?.status === "ready";
-    const text = localizedAreaText(item.id, language, item);
+  const cityButton = (value: Area["city"] | null, label: string) => {
+    const selected = city === value;
     return (
       <Pressable
-        disabled={disabled}
-        onPress={() =>
-          navigation.navigate("TourPreview", { areaId: item.id })
-        }
-        style={({ pressed }) => [
-          styles.card,
-          disabled && styles.cardDisabled,
-          pressed && !disabled && styles.cardPressed,
-        ]}
+        key={label}
+        role="button"
+        aria-pressed={selected}
+        style={[styles.city, selected && styles.citySelected]}
+        onPress={() => chooseCity(value)}
       >
-        {item.image ? (
-          <Image source={item.image} style={styles.thumb} />
-        ) : (
-          <View style={styles.thumbPlaceholder}>
-            <Text style={styles.thumbPlaceholderText}>{text.name[0]}</Text>
-          </View>
-        )}
-
-        <View style={styles.cardBody}>
-          <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>{text.name}</Text>
-            {disabled && <Text style={styles.badge}>{t("common.comingSoon")}</Text>}
-            {downloaded && (
-              <View style={styles.completedBadge} aria-label={t("offline.badge")}>
-                <Ionicons name="cloud-done" size={19} color={colors.primary} />
-              </View>
-            )}
-            {completed && (
-              <View style={styles.completedBadge} aria-label={t("tours.completed")}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.success} />
-              </View>
-            )}
-          </View>
-          <Text style={styles.cardDescription} numberOfLines={2}>
-            {text.description}
-          </Text>
-          {!disabled && (
-            <View style={styles.metaRow}>
-              {item.scannerOnly ? (
-                <Text style={styles.cardPrice}>{t("tourPreview.useScanner")}</Text>
-              ) : (
-                <>
-                  <Text style={styles.cardMeta}>
-                    {item.estimatedDurationMin} {t("common.min")} · {item.estimatedDistanceKm}{" "}
-                    {t("common.km")} · {t(DIFFICULTY_KEYS[item.difficulty])}
-                  </Text>
-                  <Text style={styles.cardPrice}>
-                    {BETA ? t("beta.freeBeta") : `£${item.price.singleTour.toFixed(2)}`}
-                  </Text>
-                </>
-              )}
-            </View>
-          )}
-        </View>
+        <Text style={[styles.cityText, selected && styles.cityTextSelected]}>{label}</Text>
       </Pressable>
     );
   };
 
-  const renderCityItem = (city: ComingSoonCity) => (
-    <Pressable
-      onPress={() => navigation.navigate("ComingSoon", { cityName: city.name })}
-      style={({ pressed }) => [styles.card, styles.cityCard, pressed && styles.cardPressed]}
-    >
-      <View style={styles.thumbPlaceholder}>
-        <Text style={styles.thumbPlaceholderText}>{localizedCityName(city.name, language)[0]}</Text>
-      </View>
-      <View style={styles.cardBody}>
-        <View style={styles.cardHeaderRow}>
-          <Text style={styles.cardTitle}>{localizedCityName(city.name, language)}</Text>
-          <Text style={styles.badge}>{t("common.comingSoon")}</Text>
-        </View>
-        <Text style={styles.cardDescription}>{city.country}</Text>
-      </View>
-    </Pressable>
+  const comingSoon = (
+    <View style={styles.soon}>
+      <Pressable role="button" aria-expanded={soonOpen} style={styles.soonHeader} onPress={() => setSoonOpen((open) => !open)}>
+        <Text style={styles.soonTitle}>{t("common.comingSoon")}</Text>
+        <Ionicons name={soonOpen ? "chevron-up" : "chevron-down"} size={20} color={colors.textMid} />
+      </Pressable>
+      {soonOpen && (
+        <>
+          <Text style={styles.soonTours}>
+            {UNFINISHED_TOURS.map((a) => `${localizedAreaText(a.id, language, a).name} (${localizedCityName(a.city, language)})`).join("  ·  ")}
+          </Text>
+          <View style={styles.soonCities}>
+            {COMING_SOON_CITIES.map((c) => (
+              <Pressable key={c.id} role="link" style={styles.soonCity} onPress={() => navigation.navigate("ComingSoon", { cityName: c.name })}>
+                <Text style={styles.soonCityText}>{localizedCityName(c.name, language)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
+    </View>
   );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        {/* Back to the landing podium. The app has no podium, so web only. */}
-        {Platform.OS === "web" && <BackButton variant="inline" style={styles.back} toPodium />}
         <View style={styles.titleRow}>
-          <Text style={styles.title}>{t("tours.title")}</Text>
-          <PressScale style={styles.photosButton} scaleTo={0.95} onPress={() => navigation.navigate("MyPhotos")}>
-            <Ionicons name="images-outline" size={16} color={colors.primary} />
-            <Text style={styles.photosButtonText}>{t("photos.myTitle")}</Text>
-          </PressScale>
+          <Text style={styles.title} role="heading">
+            {t("tours.title")}
+          </Text>
+          <Pressable role="link" style={styles.photos} onPress={() => navigation.navigate("MyPhotos")}>
+            <Text style={styles.photosText}>{t("photos.myTitle")}</Text>
+          </Pressable>
         </View>
-        <Text style={styles.subtitle}>{t("tours.subtitle")}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.citiesScroll} contentContainerStyle={styles.cities}>
+          {cityButton(null, t("tours.allCities"))}
+          {OPEN_CITIES.map((c) => cityButton(c, localizedCityName(c, language)))}
+        </ScrollView>
       </View>
-      <SectionList
-        sections={sections}
-        keyExtractor={(item) => (item.kind === "area" ? item.area.id : item.city.id)}
-        renderItem={({ item }) =>
-          item.kind === "area" ? renderAreaItem(item.area) : renderCityItem(item.city)
-        }
-        renderSectionHeader={({ section }) => (
-          <Text style={styles.sectionHeader}>{section.title}</Text>
+      <FlatList
+        // The number of columns can't change on a list that's already showing.
+        key={columns}
+        ref={list}
+        data={tours}
+        numColumns={columns}
+        keyExtractor={(area) => area.id}
+        renderItem={({ item }) => (
+          <View style={{ width: `${100 / columns}%`, padding: GAP / 2 }}>
+            <TourCard
+              area={item}
+              completed={completedTourIds.includes(item.id)}
+              downloaded={offlineTours[item.id]?.status === "ready"}
+              onPress={openTour}
+            />
+          </View>
         )}
         contentContainerStyle={styles.list}
-        stickySectionHeadersEnabled={false}
+        initialNumToRender={columns * 3}
+        ListFooterComponent={comingSoon}
       />
     </SafeAreaView>
   );
@@ -174,85 +134,32 @@ export default function AreaSelectScreen() {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    header: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 4, width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center" },
-    back: { marginBottom: 12 },
-    title: { fontSize: 32, fontWeight: "700", color: colors.primary, fontFamily: colors.headingFont },
-    subtitle: { fontSize: 14, color: colors.textMid, marginTop: 4 },
-    list: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center" },
-    sectionHeader: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: colors.primary,
-      textTransform: "uppercase",
-      letterSpacing: 0.6,
-      marginTop: 12,
-      marginBottom: 8,
-    },
-    card: {
-      flexDirection: "row",
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      padding: 10,
+    header: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center", paddingTop: 20, paddingBottom: 8 },
+    titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: GAP },
+    title: { fontSize: 32, fontWeight: "700", color: colors.text, fontFamily: colors.headingFont },
+    photos: { minHeight: 48, justifyContent: "center" },
+    photosText: { fontSize: 15, fontWeight: "600", color: colors.textMid, textDecorationLine: "underline" },
+    citiesScroll: { flexGrow: 0 },
+    cities: { gap: 8, paddingHorizontal: GAP, paddingVertical: 8 },
+    city: {
+      minHeight: 48,
+      justifyContent: "center",
+      paddingHorizontal: 18,
+      borderRadius: 24,
       borderWidth: 1,
       borderColor: colors.border,
-      marginBottom: 12,
-      gap: 12,
+      backgroundColor: colors.background,
     },
-    cardPressed: { opacity: 0.7 },
-    cardDisabled: { opacity: 0.5 },
-    cityCard: { backgroundColor: colors.surfaceRaised },
-    thumb: {
-      width: 76,
-      height: 76,
-      borderRadius: 12,
-      backgroundColor: colors.surfaceRaised,
-    },
-    thumbPlaceholder: {
-      width: 76,
-      height: 76,
-      borderRadius: 12,
-      backgroundColor: colors.surfaceRaised,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    thumbPlaceholderText: { fontSize: 26, fontWeight: "700", color: colors.primary },
-    cardBody: { flex: 1, justifyContent: "center" },
-    cardHeaderRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-    },
-    cardTitle: { fontSize: 17, fontWeight: "700", color: colors.text, flexShrink: 1 },
-    completedBadge: { marginLeft: 8 },
-    titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-    photosButton: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-      borderWidth: 1,
-      borderColor: colors.primary,
-      borderRadius: 20,
-      paddingVertical: 7,
-      paddingHorizontal: 12,
-    },
-    photosButtonText: { color: colors.primary, fontSize: 13, fontWeight: "700" },
-    badge: {
-      fontSize: 10,
-      color: colors.primary,
-      borderWidth: 1,
-      borderColor: colors.primary,
-      borderRadius: 8,
-      paddingHorizontal: 6,
-      paddingVertical: 2,
-    },
-    cardDescription: { fontSize: 12.5, color: colors.textMid, marginTop: 3, lineHeight: 17 },
-    metaRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginTop: 8,
-    },
-    cardMeta: { fontSize: 11, color: colors.textDim, flexShrink: 1 },
-    cardPrice: { fontSize: 12, fontWeight: "700", color: colors.primary },
+    citySelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+    cityText: { fontSize: 16, fontWeight: "600", color: colors.text },
+    cityTextSelected: { color: colors.onPrimary },
+    list: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center", paddingHorizontal: GAP / 2, paddingBottom: 40 },
+    soon: { margin: GAP / 2, marginTop: 24, borderTopWidth: 1, borderColor: colors.border },
+    soonHeader: { minHeight: 60, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    soonTitle: { fontSize: 18, fontWeight: "700", color: colors.text },
+    soonTours: { fontSize: 15, lineHeight: 26, color: colors.textMid, marginBottom: 12 },
+    soonCities: { flexDirection: "row", flexWrap: "wrap", columnGap: 20 },
+    soonCity: { minHeight: 44, justifyContent: "center" },
+    soonCityText: { fontSize: 15, color: colors.textMid, textDecorationLine: "underline" },
   });
 }

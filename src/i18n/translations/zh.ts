@@ -22,11 +22,17 @@ const zh: PartialTranslationDict = {
     title: "选择语言",
   },
 
-  landing: {
-    exploreButton: "探索",
+  tourFeedback: {
+    question: "到目前为止，您喜欢这条路线吗？",
+    up: "喜欢",
+    down: "不喜欢",
+    skip: "跳过",
+    thanks: "谢谢！",
   },
 
   home: {
+    tagline: "用步行讲述每条街道的故事。",
+    exploreTours: "浏览路线",
     heroSubtitle: "由 AI 讲解的伦敦、爱丁堡、牛津及更多城市步行导览——戴上耳机，探索世界。",
     statsTours: "条行程",
     statsCities: "座城市",
@@ -70,6 +76,8 @@ const zh: PartialTranslationDict = {
   },
 
   tours: {
+    viewTour: "查看路线",
+    allCities: "全部",
     completed: "已完成",
     title: "行程",
     subtitle: "选择一个街区，戴上耳机走起来，剩下的交给它来引导你。",
