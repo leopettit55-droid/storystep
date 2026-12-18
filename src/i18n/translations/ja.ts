@@ -133,6 +133,11 @@ const ja: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "デモ",
+    withFriend: "友だちと",
+    photos: "写真",
+    theStops: "{{count}}か所のスポットを見る",
+    beforeYouGo: "出発前に",
     continueFromStop: "スポット{{number}}から再開",
     startAgain: "最初から始める",
     useScanner: "ランドマークスキャナーを使う",

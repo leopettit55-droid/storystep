@@ -133,6 +133,11 @@ const vi: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "Bản demo",
+    withFriend: "Cùng bạn bè",
+    photos: "Ảnh",
+    theStops: "Xem {{count}} điểm dừng",
+    beforeYouGo: "Trước khi đi",
     continueFromStop: "Tiếp tục từ điểm dừng {{number}}",
     startAgain: "Bắt đầu lại",
     useScanner: "Dùng trình quét địa danh của chúng tôi",

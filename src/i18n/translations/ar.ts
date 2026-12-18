@@ -133,6 +133,11 @@ const ar: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "عرض تجريبي",
+    withFriend: "مع صديق",
+    photos: "الصور",
+    theStops: "عرض المحطات الـ {{count}}",
+    beforeYouGo: "قبل أن تذهب",
     continueFromStop: "المتابعة من المحطة {{number}}",
     startAgain: "البدء من جديد",
     useScanner: "استخدم ماسح المعالم لدينا",

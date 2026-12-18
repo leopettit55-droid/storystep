@@ -133,6 +133,11 @@ const zh: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "演示",
+    withFriend: "和朋友一起",
+    photos: "照片",
+    theStops: "查看 {{count}} 个站点",
+    beforeYouGo: "出发前须知",
     continueFromStop: "从第{{number}}站继续",
     startAgain: "重新开始",
     useScanner: "使用我们的地标扫描器",

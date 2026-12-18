@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Platform, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, SafeAreaView, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import BackButton from "../components/BackButton";
 import PressScale from "../components/PressScale";
 import RouteMap from "../components/RouteMap";
@@ -15,7 +15,7 @@ import type { RootStackParamList } from "../navigation/types";
 import { hasTourAccess } from "../purchases/entitlements";
 import { BETA } from "../beta/beta";
 import { openTourCheckout, stripeIsConfigured } from "../purchases/stripeConfig";
-import OfflineTourCard from "../components/OfflineTourCard";
+import { OfflineTourTile } from "../components/OfflineTourCard";
 import DemoVideoModal from "../components/DemoVideoModal";
 import { useOnline } from "../offline/connectivity";
 import { useOfflineStore } from "../offline/offlineStore";
@@ -44,6 +44,10 @@ export default function TourPreviewScreen() {
   const [duos, setDuos] = useState(0);
   /** The demo video player is open (web only). */
   const [showDemo, setShowDemo] = useState(false);
+  /** The list of stops, and a tour's "before you go" note, open when tapped. */
+  const [showStops, setShowStops] = useState(false);
+  const [showNote, setShowNote] = useState(false);
+  const { height: screenHeight } = useWindowDimensions();
   useEffect(() => {
     if (!area || area.scannerOnly) return;
     let cancelled = false;
@@ -152,187 +156,217 @@ export default function TourPreviewScreen() {
     await openTourCheckout(area.id);
   };
 
+  const canStart = !scannerOnly && !downloadOffer;
+  // The small buttons under "Start tour": every extra, a word or two each (four at most, so
+  // the words fit on small phones). The landmark scanner has its own row further down.
+  const tiles: { key: string; icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }[] = [];
+  if (canStart && area.demoVideo && Platform.OS === "web") {
+    tiles.push({ key: "demo", icon: "play-circle-outline", label: t("tourPreview.demo"), onPress: () => setShowDemo(true) });
+  }
+  if (canStart && owned) {
+    tiles.push({
+      key: "duo",
+      icon: "people-outline",
+      label: t("tourPreview.withFriend"),
+      onPress: () => navigation.navigate("DuoLobby", { areaId: area.id }),
+    });
+  }
+  if (!scannerOnly) {
+    tiles.push({
+      key: "photos",
+      icon: "images-outline",
+      label: t("tourPreview.photos"),
+      onPress: () => navigation.navigate("TourGallery", { areaId: area.id }),
+    });
+  }
+
   return (
     <SafeAreaView style={styles.container}>
-      {/* Opened from a link there's nothing to go back to, so the Tours page instead. */}
-      <BackButton
-        onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("MainTabs", { screen: "Tours" }))}
-      />
-      <RouteMap
-        style={styles.map}
-        region={{
-          lat: area.startingPoint.lat,
-          lng: area.startingPoint.lng,
-          latDelta: 0.012,
-          lngDelta: 0.012,
-        }}
-        pins={[
-          {
-            id: "start",
-            lat: area.startingPoint.lat,
-            lng: area.startingPoint.lng,
-            color: colors.primary,
-            title: t("common.start"),
-          },
-          ...(scannerOnly
-            ? (area.landmarks ?? []).map((l) => ({
-                id: l.id,
-                lat: l.coordinates.lat,
-                lng: l.coordinates.lng,
-                color: colors.mapPinNeutral,
-                title: l.name,
-              }))
-            : area.route.map((w) => ({
-                id: w.id,
-                lat: w.coordinates.lat,
-                lng: w.coordinates.lng,
-                color: colors.mapPinNeutral,
-                title: `${w.order}. ${w.name}`,
-              }))),
-        ]}
-        polyline={
-          scannerOnly
-            ? undefined
-            : area.path ?? area.route.map((w) => ({ lat: w.coordinates.lat, lng: w.coordinates.lng }))
-        }
-      />
-
-      <View style={styles.sheet}>
-        <View style={styles.sheetInner}>
-        <View style={styles.titleRow}>
-          <Text style={styles.title}>{text.name}</Text>
-          {!scannerOnly && (
-            <Text style={styles.price}>
-              {BETA ? t("beta.freeBeta") : `£${area.price.singleTour.toFixed(2)}`}
-            </Text>
-          )}
+      <ScrollView contentContainerStyle={styles.scroll}>
+        {/* Always a good share of the screen, so the map never gets squeezed out by the details. */}
+        <View style={[styles.mapBox, { height: Math.round(Math.min(Math.max(screenHeight * 0.36, 220), 420)) }]}>
+          <RouteMap
+            style={styles.map}
+            region={{
+              lat: area.startingPoint.lat,
+              lng: area.startingPoint.lng,
+              latDelta: 0.012,
+              lngDelta: 0.012,
+            }}
+            pins={[
+              {
+                id: "start",
+                lat: area.startingPoint.lat,
+                lng: area.startingPoint.lng,
+                color: colors.primary,
+                title: t("common.start"),
+              },
+              ...(scannerOnly
+                ? (area.landmarks ?? []).map((l) => ({
+                    id: l.id,
+                    lat: l.coordinates.lat,
+                    lng: l.coordinates.lng,
+                    color: colors.mapPinNeutral,
+                    title: l.name,
+                  }))
+                : area.route.map((w) => ({
+                    id: w.id,
+                    lat: w.coordinates.lat,
+                    lng: w.coordinates.lng,
+                    color: colors.mapPinNeutral,
+                    title: `${w.order}. ${w.name}`,
+                  }))),
+            ]}
+            polyline={
+              scannerOnly
+                ? undefined
+                : area.path ?? area.route.map((w) => ({ lat: w.coordinates.lat, lng: w.coordinates.lng }))
+            }
+          />
+          {/* On the map, never over the text. Opened from a link there's nothing to go back to, so the Tours page instead. */}
+          <BackButton
+            onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("MainTabs", { screen: "Tours" }))}
+          />
         </View>
-        {!scannerOnly && (
-          <>
-            <Text style={styles.meta}>
-              {area.estimatedDurationMin} {t("common.min")} · {area.estimatedDistanceKm} {t("common.km")} ·{" "}
-              {area.route.length} {t("common.stops")}
-            </Text>
-            <Text style={styles.startLabel}>
-              {t("tourPreview.startsAt", { label: area.startingPoint.label })}
-            </Text>
 
-            {/* The stops, in walking order, so people can see what the tour
-                covers before they head to the start. Scrolls if a tour is long,
-                so the map above always keeps most of the screen. */}
-            {area.route.length > 0 && (
-              <ScrollView style={styles.stopList} nestedScrollEnabled>
-                {area.route.map((w) => (
-                  <View key={w.id} style={styles.stopRow}>
-                    <View style={styles.stopNumber}>
-                      <Text style={styles.stopNumberText}>{w.order}</Text>
-                    </View>
-                    <Text style={styles.stopName} numberOfLines={2}>
-                      {w.name}
-                    </Text>
-                  </View>
-                ))}
-              </ScrollView>
-            )}
-          </>
-        )}
+        <View style={styles.sheet}>
+          <View style={styles.sheetInner}>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>{text.name}</Text>
+              {!scannerOnly && (
+                <View style={styles.pricePill}>
+                  <Text style={styles.price}>{BETA ? t("beta.freeBeta") : `£${area.price.singleTour.toFixed(2)}`}</Text>
+                </View>
+              )}
+            </View>
 
-        {BETA && !scannerOnly && <Text style={styles.betaNote}>{t("beta.banner")}</Text>}
-
-        {area.accessNote && <Text style={styles.accessNote}>{area.accessNote}</Text>}
-
-        {!scannerOnly && downloadOffer ? (
-          <View style={styles.offer}>
-            <Text style={styles.offerTitle}>{t("offline.offerTitle")}</Text>
-            <Text style={styles.offerBody}>{t("offline.offerBody")}</Text>
-            {/* Most walkers just want to go, so starting straight away is the
-                main button and downloading is the quiet extra. */}
-            <PressScale style={styles.cta} scaleTo={0.96} onPress={handleStartWithoutDownload}>
-              <Text style={styles.ctaText}>{t("offline.offerSkip")}</Text>
-            </PressScale>
-            <PressScale style={styles.startAgain} scaleTo={0.96} onPress={handleDownloadThenStart}>
-              <Text style={styles.startAgainText}>{t("offline.offerDownload")}</Text>
-            </PressScale>
-          </View>
-        ) : null}
-
-        {/* A 20-second look at the app, offered before the tour starts. */}
-        {!scannerOnly && !downloadOffer && !saved && area.demoVideo && Platform.OS === "web" && (
-          <PressScale style={styles.demoButton} scaleTo={0.97} onPress={() => setShowDemo(true)}>
-            <Ionicons name="play-circle" size={22} color={colors.primary} />
-            <Text style={styles.demoButtonText}>{t("tourPreview.watchDemo")}</Text>
-          </PressScale>
-        )}
-
-        {!scannerOnly && !downloadOffer &&
-          (owned === null ? (
-            <Skeleton style={[styles.cta, styles.ctaSkeleton]} borderRadius={14} />
-          ) : owned && saved ? (
-            <>
-              <PressScale style={styles.cta} scaleTo={0.96} onPress={offerDownloadFirst(handleContinue)}>
-                <Text style={styles.ctaText}>
-                  {t("tourPreview.continueFromStop", { number: saved.currentIndex + 1 })}
+            {!scannerOnly && (
+              <>
+                <Text style={styles.meta}>
+                  {area.estimatedDurationMin} {t("common.min")} · {area.estimatedDistanceKm} {t("common.km")} ·{" "}
+                  {area.route.length} {t("common.stops")}
                 </Text>
+                <View style={styles.startRow}>
+                  <Ionicons name="location-outline" size={15} color={colors.textDim} />
+                  <Text style={styles.startLabel}>{area.startingPoint.label}</Text>
+                </View>
+              </>
+            )}
+
+            {!scannerOnly && downloadOffer ? (
+              <View style={styles.offer}>
+                <Text style={styles.offerTitle}>{t("offline.offerTitle")}</Text>
+                <Text style={styles.offerBody}>{t("offline.offerBody")}</Text>
+                {/* Most walkers just want to go, so starting straight away is the
+                    main button and downloading is the quiet extra. */}
+                <PressScale style={styles.cta} scaleTo={0.96} onPress={handleStartWithoutDownload}>
+                  <Text style={styles.ctaText}>{t("offline.offerSkip")}</Text>
+                </PressScale>
+                <PressScale style={styles.startAgain} scaleTo={0.96} onPress={handleDownloadThenStart}>
+                  <Text style={styles.startAgainText}>{t("offline.offerDownload")}</Text>
+                </PressScale>
+              </View>
+            ) : null}
+
+            {canStart &&
+              (owned === null ? (
+                <Skeleton style={[styles.cta, styles.ctaSkeleton]} borderRadius={14} />
+              ) : owned && saved ? (
+                <>
+                  <PressScale style={styles.cta} scaleTo={0.96} onPress={offerDownloadFirst(handleContinue)}>
+                    <Text style={styles.ctaText}>
+                      {t("tourPreview.continueFromStop", { number: saved.currentIndex + 1 })}
+                    </Text>
+                  </PressScale>
+                  <PressScale style={styles.startAgain} scaleTo={0.96} onPress={handleStartAgain}>
+                    <Text style={styles.startAgainText}>{t("tourPreview.startAgain")}</Text>
+                  </PressScale>
+                </>
+              ) : owned ? (
+                <PressScale style={styles.cta} scaleTo={0.96} onPress={offerDownloadFirst(handleStartTour)}>
+                  <Text style={styles.ctaText}>{t("activeTour.startTour")}</Text>
+                </PressScale>
+              ) : (
+                <PressScale style={styles.cta} scaleTo={0.96} onPress={handleBuy}>
+                  <Text style={styles.ctaText}>
+                    {t("tourPreview.buyTour", { price: `£${area.price.singleTour.toFixed(2)}` })}
+                  </Text>
+                </PressScale>
+              ))}
+
+            {scannerOnly && area.freeLandmarkScanner && (
+              <PressScale style={styles.cta} scaleTo={0.96} onPress={handleOpenScanner}>
+                <Text style={styles.ctaText}>{t("tourPreview.useScanner")}</Text>
               </PressScale>
-              <PressScale style={styles.startAgain} scaleTo={0.96} onPress={handleStartAgain}>
-                <Text style={styles.startAgainText}>{t("tourPreview.startAgain")}</Text>
-              </PressScale>
-            </>
-          ) : owned ? (
-            <PressScale style={styles.cta} scaleTo={0.96} onPress={offerDownloadFirst(handleStartTour)}>
-              <Text style={styles.ctaText}>{t("activeTour.startTour")}</Text>
-            </PressScale>
-          ) : (
-            <PressScale style={styles.cta} scaleTo={0.96} onPress={handleBuy}>
-              <Text style={styles.ctaText}>
-                {t("tourPreview.buyTour", { price: `£${area.price.singleTour.toFixed(2)}` })}
-              </Text>
-            </PressScale>
-          ))}
+            )}
 
-        {!scannerOnly && !downloadOffer && owned && (
-          <PressScale
-            style={styles.duoButton}
-            scaleTo={0.97}
-            onPress={() => navigation.navigate("DuoLobby", { areaId: area.id })}
-          >
-            <View style={styles.duoIcon}>
-              <Ionicons name="people" size={20} color={colors.onPrimary} />
-            </View>
-            <View style={styles.duoText}>
-              <Text style={styles.duoTitle}>{t("duo.walkWithFriend")}</Text>
-              <Text style={styles.duoBody}>
-                {duos > 0 ? (duos === 1 ? t("duo.duosCountOne") : t("duo.duosCount", { count: duos })) : t("duo.walkWithFriendBody")}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textDim} />
-          </PressScale>
-        )}
+            {(tiles.length > 0 || !scannerOnly) && (
+              <View style={styles.tiles}>
+                {tiles.slice(0, 2).map((tile) => (
+                  <Tile key={tile.key} icon={tile.icon} label={tile.label} onPress={tile.onPress} styles={styles} color={colors.primary} />
+                ))}
+                {!scannerOnly && <OfflineTourTile area={area} />}
+                {tiles.slice(2).map((tile) => (
+                  <Tile key={tile.key} icon={tile.icon} label={tile.label} onPress={tile.onPress} styles={styles} color={colors.primary} />
+                ))}
+              </View>
+            )}
 
-        {!scannerOnly && <OfflineTourCard area={area} />}
+            {!scannerOnly && area.route.length > 0 && (
+              <View style={styles.fold}>
+                <PressScale
+                  style={styles.foldHead}
+                  scaleTo={0.98}
+                  onPress={() => setShowStops((open) => !open)}
+                  role="button"
+                  aria-expanded={showStops}
+                >
+                  <Ionicons name="list-outline" size={18} color={colors.text} />
+                  <Text style={styles.foldTitle}>{t("tourPreview.theStops", { count: area.route.length })}</Text>
+                  <Ionicons name={showStops ? "chevron-up" : "chevron-down"} size={18} color={colors.textDim} />
+                </PressScale>
+                {/* The stops, in walking order, so people can see what the tour covers. */}
+                {showStops &&
+                  area.route.map((w) => (
+                    <View key={w.id} style={styles.stopRow}>
+                      <View style={styles.stopNumber}>
+                        <Text style={styles.stopNumberText}>{w.order}</Text>
+                      </View>
+                      <Text style={styles.stopName}>{w.name}</Text>
+                    </View>
+                  ))}
+              </View>
+            )}
 
-        {!scannerOnly && (
-          <PressScale
-            style={styles.galleryLink}
-            scaleTo={0.97}
-            onPress={() => navigation.navigate("TourGallery", { areaId: area.id })}
-          >
-            <Ionicons name="images-outline" size={17} color={colors.primary} />
-            <Text style={styles.galleryLinkText}>{t("photos.galleryLink")}</Text>
-          </PressScale>
-        )}
+            {area.freeLandmarkScanner && !scannerOnly && (
+              <View style={styles.fold}>
+                <PressScale style={styles.foldHead} scaleTo={0.98} onPress={handleOpenScanner} role="button">
+                  <Ionicons name="scan-outline" size={18} color={colors.text} />
+                  <Text style={styles.foldTitle}>{t("tourPreview.useScanner")}</Text>
+                  <Ionicons name="chevron-forward" size={18} color={colors.textDim} />
+                </PressScale>
+              </View>
+            )}
 
-        {area.freeLandmarkScanner && (
-          <PressScale style={styles.scannerButton} scaleTo={0.96} onPress={handleOpenScanner}>
-            <Ionicons name="scan" size={18} color={colors.primary} />
-            <View>
-              <Text style={styles.scannerButtonText}>{t('tourPreview.useScanner')}</Text>
-              {!scannerOnly && <Text style={styles.scannerButtonSub}>{t('tourPreview.scannerFree')}</Text>}
-            </View>
-          </PressScale>
-        )}
+            {area.accessNote && (
+              <View style={styles.fold}>
+                <PressScale
+                  style={styles.foldHead}
+                  scaleTo={0.98}
+                  onPress={() => setShowNote((open) => !open)}
+                  role="button"
+                  aria-expanded={showNote}
+                >
+                  <Ionicons name="information-circle-outline" size={18} color={colors.text} />
+                  <Text style={styles.foldTitle}>{t("tourPreview.beforeYouGo")}</Text>
+                  <Ionicons name={showNote ? "chevron-up" : "chevron-down"} size={18} color={colors.textDim} />
+                </PressScale>
+                {showNote && <Text style={styles.accessNote}>{area.accessNote}</Text>}
+              </View>
+            )}
+          </View>
         </View>
-      </View>
+      </ScrollView>
 
       {showDemo && area.demoVideo && (
         <DemoVideoModal
@@ -347,13 +381,45 @@ export default function TourPreviewScreen() {
   );
 }
 
+type Styles = ReturnType<typeof createStyles>;
+
+/** One of the small square buttons under "Start tour": an icon and a word or two. */
+function Tile({
+  icon,
+  label,
+  onPress,
+  styles,
+  color,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+  styles: Styles;
+  color: string;
+}) {
+  return (
+    <PressScale style={styles.tile} scaleTo={0.95} onPress={onPress} role="button" aria-label={label}>
+      <Ionicons name={icon} size={24} color={color} />
+      <Text style={styles.tileText} numberOfLines={2}>
+        {label}
+      </Text>
+    </PressScale>
+  );
+}
+
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  scroll: { flexGrow: 1 },
   notFoundBack: { margin: 16 },
+  mapBox: { width: "100%" },
   map: { flex: 1 },
   sheet: {
-    padding: 20,
+    flexGrow: 1,
+    marginTop: -20,
+    paddingHorizontal: 20,
+    paddingTop: 22,
+    paddingBottom: 32,
     backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
@@ -361,18 +427,42 @@ function createStyles(colors: ThemeColors) {
     borderColor: colors.border,
   },
   // Keeps the details and buttons at a readable width on desktop.
-  sheetInner: { width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center" },
-  titleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+  sheetInner: { width: "100%", maxWidth: 560, alignSelf: "center" },
+  titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  title: { flex: 1, fontSize: 26, fontWeight: "700", color: colors.text },
+  pricePill: { backgroundColor: colors.background, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10 },
+  price: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  meta: { fontSize: 15, color: colors.textMid, marginTop: 6 },
+  startRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  startLabel: { flex: 1, fontSize: 13, color: colors.textDim },
+  cta: {
+    marginTop: 20,
+    backgroundColor: colors.primary,
+    borderRadius: 14,
+    paddingVertical: 16,
     alignItems: "center",
   },
-  title: { fontSize: 24, fontWeight: "700", color: colors.text },
-  price: { fontSize: 18, fontWeight: "700", color: colors.primary },
-  meta: { fontSize: 14, color: colors.textMid, marginTop: 6 },
-  startLabel: { fontSize: 13, color: colors.textDim, marginTop: 4 },
-  stopList: { maxHeight: 150, marginTop: 12 },
-  stopRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 },
+  ctaText: { color: colors.onPrimary, fontSize: 17, fontWeight: "700" },
+  ctaSkeleton: { height: 55 },
+  tiles: { flexDirection: "row", gap: 6, marginTop: 12 },
+  tile: {
+    flex: 1,
+    minHeight: 76,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 2,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  tileText: { color: colors.text, fontSize: 11.5, fontWeight: "600", textAlign: "center" },
+  fold: { marginTop: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: 14 },
+  foldHead: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50 },
+  foldTitle: { flex: 1, color: colors.text, fontSize: 15, fontWeight: "600" },
+  stopRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   stopNumber: {
     width: 22,
     height: 22,
@@ -384,34 +474,8 @@ function createStyles(colors: ThemeColors) {
   },
   stopNumberText: { color: colors.primary, fontSize: 11, fontWeight: "700" },
   stopName: { flex: 1, fontSize: 14, color: colors.text },
-  cta: {
-    marginTop: 16,
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  ctaText: { color: colors.onPrimary, fontSize: 16, fontWeight: "600" },
-  ctaSkeleton: { height: 52 },
-  duoButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginTop: 12,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  duoIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
-  duoText: { flex: 1, gap: 2 },
-  duoTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
-  duoBody: { color: colors.textMid, fontSize: 13, lineHeight: 18 },
-  galleryLink: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, paddingVertical: 10 },
-  galleryLinkText: { color: colors.primary, fontSize: 14, fontWeight: "600" },
   offer: {
-    marginTop: 12,
+    marginTop: 16,
     borderWidth: 1,
     borderColor: colors.primary,
     borderRadius: 14,
@@ -421,41 +485,6 @@ function createStyles(colors: ThemeColors) {
   offerBody: { color: colors.textMid, fontSize: 13, lineHeight: 19, marginTop: 4 },
   startAgain: { marginTop: 8, paddingVertical: 10, alignItems: "center" },
   startAgainText: { color: colors.textMid, fontSize: 14, fontWeight: "600", textDecorationLine: "underline" },
-  betaNote: { fontSize: 12, lineHeight: 17, color: colors.textMid, marginTop: 10 },
-  accessNote: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.textMid,
-    marginTop: 12,
-    backgroundColor: colors.warnBg,
-    borderRadius: 10,
-    padding: 10,
-  },
-  demoButton: {
-    marginTop: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 12,
-    borderRadius: 14,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  demoButtonText: { color: colors.primary, fontSize: 15, fontWeight: "700" },
-  scannerButton: {
-    marginTop: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    borderRadius: 14,
-    paddingVertical: 12,
-  },
-  scannerButtonText: { color: colors.primary, fontSize: 15, fontWeight: '700' },
-  scannerButtonSub: { color: colors.textDim, fontSize: 11, marginTop: 1 },
+  accessNote: { fontSize: 13, lineHeight: 19, color: colors.textMid, paddingBottom: 14 },
   });
 }

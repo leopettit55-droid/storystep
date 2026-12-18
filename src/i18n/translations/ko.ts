@@ -133,6 +133,11 @@ const ko: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "데모",
+    withFriend: "친구와 함께",
+    photos: "사진",
+    theStops: "{{count}}개 정류장 보기",
+    beforeYouGo: "출발 전에",
     continueFromStop: "{{number}}번 정류장부터 계속하기",
     startAgain: "처음부터 다시",
     useScanner: "랜드마크 스캐너 사용하기",

@@ -165,6 +165,11 @@ const en = {
   },
 
   tourPreview: {
+    demo: "Demo",
+    withFriend: "With a friend",
+    photos: "Photos",
+    theStops: "See the {{count}} stops",
+    beforeYouGo: "Before you go",
     useScanner: "Use our landmark scanner",
     watchDemo: "Watch the 20-second demo",
     demoClose: "Close",
@@ -280,6 +285,10 @@ const en = {
   },
 
   offline: {
+    removeConfirm: "Remove this download ({{size}})?",
+    downloadingShort: "{{percent}}%",
+    readyShort: "Saved",
+    cancel: "Cancel",
     downloadTitle: "Download for offline",
     downloadBody: "Save this tour so it keeps playing with no signal.",
     download: "Download",

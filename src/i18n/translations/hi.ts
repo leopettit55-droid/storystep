@@ -133,6 +133,11 @@ const hi: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "डेमो",
+    withFriend: "दोस्त के साथ",
+    photos: "फ़ोटो",
+    theStops: "सभी {{count}} पड़ाव देखें",
+    beforeYouGo: "जाने से पहले",
     continueFromStop: "पड़ाव {{number}} से जारी रखें",
     startAgain: "फिर से शुरू करें",
     useScanner: "हमारा लैंडमार्क स्कैनर इस्तेमाल करें",

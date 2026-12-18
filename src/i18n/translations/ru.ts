@@ -133,6 +133,11 @@ const ru: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "Демо",
+    withFriend: "С другом",
+    photos: "Фото",
+    theStops: "Все остановки: {{count}}",
+    beforeYouGo: "Перед прогулкой",
     continueFromStop: "Продолжить с остановки {{number}}",
     startAgain: "Начать заново",
     useScanner: "Использовать наш сканер достопримечательностей",

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import type { Area } from "../content";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useOnline } from "../offline/connectivity";
@@ -114,6 +114,75 @@ export default function OfflineTourCard({ area }: { area: Area }) {
   );
 }
 
+/**
+ * The tour page's small download button: the same download, progress, pause/resume and
+ * remove as the card above, as an icon and a word.
+ */
+export function OfflineTourTile({ area }: { area: Area }) {
+  const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const online = useOnline();
+  const tour = useOfflineStore((s) => s.tours[area.id]);
+  const progress = useOfflineStore((s) => s.progress[area.id]);
+  const { download, pause, remove } = useOfflineStore.getState();
+
+  if (!offlineDownloadsSupported()) return null;
+  const bundled = isBundledTour(area);
+  const status = bundled ? "ready" : tour?.status;
+
+  let icon: keyof typeof Ionicons.glyphMap = "cloud-download-outline";
+  let label = t("offline.download");
+  let color = colors.primary;
+  let onPress: (() => void) | undefined = () => void download(area.id);
+  let disabled = !online;
+  let fullLabel = "";
+  if (status === "ready") {
+    icon = "cloud-done-outline";
+    // Short, so it fits the small button; the full words are read out to screen readers.
+    label = t("offline.readyShort");
+    fullLabel = t(bundled ? "offline.bundledTitle" : "offline.readyTitle");
+    color = colors.success;
+    disabled = bundled;
+    onPress = () => {
+      const question = t("offline.removeConfirm", { size: formatBytes(tour?.sizeBytes ?? 0) });
+      // Alert has no buttons on the web, so the browser's own box there.
+      if (Platform.OS === "web") {
+        if (typeof window !== "undefined" && window.confirm(question)) void remove(area.id);
+        return;
+      }
+      Alert.alert(question, undefined, [
+        { text: t("offline.cancel"), style: "cancel" },
+        { text: t("offline.remove"), style: "destructive", onPress: () => void remove(area.id) },
+      ]);
+    };
+  } else if (status === "downloading") {
+    icon = "pause-circle-outline";
+    label = t("offline.downloadingShort", { percent: Math.round((progress?.fraction ?? 0) * 100) });
+    onPress = () => pause(area.id);
+    disabled = false;
+  } else if (status === "paused" || status === "incomplete") {
+    icon = status === "paused" ? "play-circle-outline" : "refresh-outline";
+    label = t(status === "paused" ? "offline.resume" : "offline.tryAgain");
+  }
+
+  return (
+    <PressScale
+      style={[styles.tile, disabled && !bundled && styles.buttonDisabled]}
+      scaleTo={0.95}
+      disabled={disabled}
+      onPress={onPress}
+      role="button"
+      aria-label={fullLabel || (!online ? `${label}: ${t("offline.needConnection")}` : label)}
+    >
+      <Ionicons name={icon} size={24} color={color} />
+      <Text style={styles.tileText} numberOfLines={2}>
+        {label}
+      </Text>
+    </PressScale>
+  );
+}
+
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
@@ -149,5 +218,20 @@ function createStyles(colors: ThemeColors) {
     linkText: { color: colors.primary, fontSize: 13, fontWeight: "600" },
     track: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" },
     fill: { height: "100%", borderRadius: 3, backgroundColor: colors.primary },
+    // Matches the tour page's other small buttons (TourPreviewScreen).
+    tile: {
+      flex: 1,
+      minHeight: 76,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      paddingVertical: 10,
+      paddingHorizontal: 2,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.background,
+    },
+    tileText: { color: colors.text, fontSize: 11.5, fontWeight: "600", textAlign: "center" },
   });
 }
