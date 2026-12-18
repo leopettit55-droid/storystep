@@ -925,6 +925,8 @@ export default function ActiveTourScreen() {
 
   // Everything that needs a user gesture (speech unlock, audio) runs in this tap.
   const handleStart = async () => {
+    // For the direction beam on the map (iPhones only let a tap ask for the compass).
+    void requestOrientationPermission();
     tapMedium();
     unlockSpeech();
     Animated.timing(chrome, { toValue: 1, duration: 700, delay: 250, easing: Easing.out(Easing.back(1.2)), useNativeDriver: true }).start();

@@ -28,6 +28,9 @@ import { unlockSpeech } from "../audio/speakPrompt";
 import { duoCount } from "../duo/duoApi";
 
 type Nav = NativeStackNavigationProp<RootStackParamList, "TourPreview">;
+
+/** A tour without a demo of its own shows the Magdalen one, as an example of how StoryStep works. */
+const EXAMPLE_DEMO = { src: "/demo/magdalen-demo.mp4", poster: "/demo/magdalen-demo-poster.jpg" };
 type RouteProp = { params: { areaId: string } };
 
 export default function TourPreviewScreen() {
@@ -92,6 +95,10 @@ export default function TourPreviewScreen() {
 
   const text = localizedAreaText(area.id, language, area);
   const scannerOnly = !!area.scannerOnly;
+  const demoVideo = area.demoVideo ?? EXAMPLE_DEMO;
+  // Every tour offers the scanner (tours without their own landmark list use their stops):
+  // free where the tour says so, otherwise with the tour.
+  const showScanner = !scannerOnly && (!!area.freeLandmarkScanner || !!owned);
 
   // Before walking off, offer to save a tour that isn't downloaded yet, so a
   // lost signal on the way doesn't stop the narration. Only while online.
@@ -116,6 +123,9 @@ export default function TourPreviewScreen() {
   };
 
   const handleStartTour = () => {
+    // The compass turns the direction beam under the guide on the tour map. iPhones only
+    // let a tap ask for it, so it's asked here; without it the beam follows the walking direction.
+    void requestOrientationPermission();
     selectArea(area.id);
     navigation.navigate("ActiveTour", { areaId: area.id });
   };
@@ -124,6 +134,7 @@ export default function TourPreviewScreen() {
   // and stop 1 doesn't replay.
   const handleContinue = () => {
     if (!saved) return;
+    void requestOrientationPermission();
     unlockSpeech();
     selectArea(area.id);
     useTourStore.getState().resumeAt(saved.currentIndex, saved.visitedIds);
@@ -160,7 +171,7 @@ export default function TourPreviewScreen() {
   // The small buttons under "Start tour": every extra, a word or two each (four at most, so
   // the words fit on small phones). The landmark scanner has its own row further down.
   const tiles: { key: string; icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }[] = [];
-  if (canStart && area.demoVideo && Platform.OS === "web") {
+  if (canStart && Platform.OS === "web") {
     tiles.push({ key: "demo", icon: "play-circle-outline", label: t("tourPreview.demo"), onPress: () => setShowDemo(true) });
   }
   if (canStart && owned) {
@@ -338,7 +349,7 @@ export default function TourPreviewScreen() {
               </View>
             )}
 
-            {area.freeLandmarkScanner && !scannerOnly && (
+            {showScanner && (
               <View style={styles.fold}>
                 <PressScale style={styles.foldHead} scaleTo={0.98} onPress={handleOpenScanner} role="button">
                   <Ionicons name="scan-outline" size={18} color={colors.text} />
@@ -368,10 +379,10 @@ export default function TourPreviewScreen() {
         </View>
       </ScrollView>
 
-      {showDemo && area.demoVideo && (
+      {showDemo && (
         <DemoVideoModal
-          src={area.demoVideo.src}
-          poster={area.demoVideo.poster}
+          src={demoVideo.src}
+          poster={demoVideo.poster}
           tourId={area.id}
           closeLabel={t("tourPreview.demoClose")}
           onClose={() => setShowDemo(false)}
