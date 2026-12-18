@@ -29,6 +29,10 @@ const sv: PartialTranslationDict = {
     thanks: "Tack!",
   },
 
+  appRating: {
+    question: "Betygsätt vår app",
+  },
+
   home: {
     tagline: "Stadsvandringar som berättar varje gatas historia.",
     exploreTours: "Utforska turer",

@@ -29,6 +29,10 @@ const hi: PartialTranslationDict = {
     thanks: "धन्यवाद!",
   },
 
+  appRating: {
+    question: "हमारे ऐप को रेटिंग दें",
+  },
+
   home: {
     tagline: "हर गली की कहानी सुनाने वाले पैदल टूर।",
     exploreTours: "टूर देखें",

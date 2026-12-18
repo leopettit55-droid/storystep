@@ -29,6 +29,10 @@ const zh: PartialTranslationDict = {
     thanks: "谢谢！",
   },
 
+  appRating: {
+    question: "为我们的应用评分",
+  },
+
   home: {
     tagline: "用步行讲述每条街道的故事。",
     exploreTours: "浏览路线",

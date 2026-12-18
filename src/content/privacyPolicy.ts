@@ -54,7 +54,9 @@ export const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       "If you tap No thanks, none of this is collected. We don't use advertising or crash-reporting tools.\n\n" +
       "Tour feedback: part-way through a tour we ask if you're enjoying it. Your answer (1 to 5 stars, or " +
       "skipped) is saved on our server with the tour, the stop, the date and time, and a random code for that walk. " +
-      "It isn't linked to your name, email, account or location.",
+      "It isn't linked to your name, email, account or location. " +
+      "App rating: after 30 seconds on StoryStep we ask you once to rate the app. Your answer (1 to 5 stars, " +
+      "or skipped) is saved on our server with the date and time and a random code, and isn't linked to you either.",
   },
   {
     heading: "How we use this information",

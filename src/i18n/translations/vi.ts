@@ -29,6 +29,10 @@ const vi: PartialTranslationDict = {
     thanks: "Cảm ơn bạn!",
   },
 
+  appRating: {
+    question: "Đánh giá ứng dụng của chúng tôi",
+  },
+
   home: {
     tagline: "Tour đi bộ kể câu chuyện của từng con phố.",
     exploreTours: "Khám phá tour",

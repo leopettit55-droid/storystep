@@ -29,6 +29,10 @@ const id: PartialTranslationDict = {
     thanks: "Terima kasih!",
   },
 
+  appRating: {
+    question: "Beri nilai aplikasi kami",
+  },
+
   home: {
     tagline: "Tur jalan kaki yang menceritakan kisah setiap jalan.",
     exploreTours: "Jelajahi tur",

@@ -29,6 +29,10 @@ const ko: PartialTranslationDict = {
     thanks: "감사합니다!",
   },
 
+  appRating: {
+    question: "앱을 평가해 주세요",
+  },
+
   home: {
     tagline: "거리마다 담긴 이야기를 들려주는 도보 투어.",
     exploreTours: "투어 둘러보기",

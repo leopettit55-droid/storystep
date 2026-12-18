@@ -29,6 +29,10 @@ const ja: PartialTranslationDict = {
     thanks: "ありがとうございます！",
   },
 
+  appRating: {
+    question: "アプリを評価してください",
+  },
+
   home: {
     tagline: "街角の物語をたどるウォーキングツアー。",
     exploreTours: "ツアーを探す",

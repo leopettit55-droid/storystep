@@ -14,6 +14,8 @@ const FILL_MS = 450;
 const THANKS_MS = 1200;
 
 interface Props {
+  /** Asked instead of "Enjoying the tour so far?" ("Rate our app"). */
+  question?: string;
   /** The tour is waiting for an answer: cover the controls. Otherwise they stay usable around the card. */
   blocking: boolean;
   /** Straight away, so the answer is kept even if the app closes during "Thanks!". */
@@ -22,9 +24,11 @@ interface Props {
   onDone: () => void;
 }
 
-/** "Enjoying the tour so far?", shown over the tour after stop 2 (src/feedback/tourFeedback.ts). */
-export default function TourFeedbackCard({ blocking, onAnswer, onDone }: Props) {
+/** "Enjoying the tour so far?", shown over the tour after stop 2 (src/feedback/tourFeedback.ts).
+ * Also "Rate our app" (src/components/AppRatingPrompt.tsx). */
+export default function TourFeedbackCard({ question, blocking, onAnswer, onDone }: Props) {
   const { t } = useLanguage();
+  const title = question ?? t("tourFeedback.question");
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [stars, setStars] = useState(0);
@@ -57,14 +61,14 @@ export default function TourFeedbackCard({ blocking, onAnswer, onDone }: Props) 
 
   return (
     <View style={[styles.layer, blocking && styles.backdrop]} pointerEvents={blocking ? "auto" : "box-none"}>
-      <View style={styles.card} role="dialog" aria-label={t("tourFeedback.question")}>
+      <View style={styles.card} role="dialog" aria-label={title}>
         {thanks ? (
           <Text style={styles.thanks} role="status">
             {t("tourFeedback.thanks")}
           </Text>
         ) : (
           <>
-            <Text style={styles.question}>{t("tourFeedback.question")}</Text>
+            <Text style={styles.question}>{title}</Text>
             <View style={styles.stars}>
               {STARS.map((n) => (
                 <PressScale
