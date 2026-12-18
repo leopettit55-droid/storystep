@@ -29,6 +29,10 @@ const th: PartialTranslationDict = {
     thanks: "ขอบคุณ!",
   },
 
+  appRating: {
+    question: "ให้คะแนนแอปของเรา",
+  },
+
   home: {
     tagline: "ทัวร์เดินเท้าที่เล่าเรื่องราวของทุกถนน",
     exploreTours: "สำรวจทัวร์",

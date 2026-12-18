@@ -29,6 +29,10 @@ const ar: PartialTranslationDict = {
     thanks: "شكرًا!",
   },
 
+  appRating: {
+    question: "قيّم تطبيقنا",
+  },
+
   home: {
     tagline: "جولات سيرًا على الأقدام تروي قصة كل شارع.",
     exploreTours: "استكشف الجولات",

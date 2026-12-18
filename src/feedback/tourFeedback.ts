@@ -41,7 +41,7 @@ const PENDING_KEY = "storystep.feedback.pending";
 const SEND_TIMEOUT_MS = 10_000;
 const RETRY_MS = 60_000;
 
-function randomRunId(): string {
+export function randomRunId(): string {
   const bytes = new Uint8Array(16);
   // The phone apps have no crypto built in; this only needs to be unlikely to repeat.
   if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
@@ -131,7 +131,7 @@ async function flush(): Promise<void> {
 }
 
 /** Demo walks aren't real visitors; they only count on a computer running the site locally, for testing. */
-const countsAsVisit = () =>
+export const countsAsVisit = () =>
   !isDemoWalk() || (Platform.OS === "web" && typeof window !== "undefined" && window.location.hostname === "localhost");
 
 /** Keeps the answer and sends it in the background. Never throws and never needs waiting for. */

@@ -29,6 +29,10 @@ const nl: PartialTranslationDict = {
     thanks: "Bedankt!",
   },
 
+  appRating: {
+    question: "Beoordeel onze app",
+  },
+
   home: {
     tagline: "Wandeltours die het verhaal van elke straat vertellen.",
     exploreTours: "Ontdek tours",

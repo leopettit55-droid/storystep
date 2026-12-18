@@ -61,6 +61,10 @@ const en = {
     thanks: "Thanks!",
   },
 
+  appRating: {
+    question: "Rate our app",
+  },
+
   home: {
     tagline: "Walking tours that tell the story of every street.",
     exploreTours: "Explore tours",

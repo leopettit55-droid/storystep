@@ -29,6 +29,10 @@ const ru: PartialTranslationDict = {
     thanks: "Спасибо!",
   },
 
+  appRating: {
+    question: "Оцените наше приложение",
+  },
+
   home: {
     tagline: "Пешие туры, которые рассказывают историю каждой улицы.",
     exploreTours: "Смотреть туры",

@@ -29,6 +29,10 @@ const tr: PartialTranslationDict = {
     thanks: "Teşekkürler!",
   },
 
+  appRating: {
+    question: "Uygulamamızı değerlendirin",
+  },
+
   home: {
     tagline: "Her sokağın hikâyesini anlatan yürüyüş turları.",
     exploreTours: "Turları keşfet",

@@ -8,7 +8,8 @@
  * Changing the password signs out every browser.
  *
  *   GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD   the results (UK dates, both included)
- *   GET  ...&format=csv                   the same answers as a spreadsheet
+ *   GET  ...&format=csv                   the tour answers as a spreadsheet
+ *   GET  ...&format=csv&kind=app          the "Rate our app" answers as a spreadsheet
  *   POST password=...  |  action=logout
  */
 import { sameText, sha256Hex, type Env } from "../../server/social";
@@ -36,6 +37,13 @@ interface Answer {
   tour_name: string;
   city: string;
   stop: number;
+  /** 1 to 5 stars, or null if skipped. */
+  rating: number | null;
+  at: number;
+}
+
+interface AppAnswer {
+  id: string;
   /** 1 to 5 stars, or null if skipped. */
   rating: number | null;
   at: number;
@@ -153,6 +161,12 @@ async function results(env: Env, url: URL): Promise<Response> {
   const toText = until === null ? "" : url.searchParams.get("to")!;
   const range = [from ?? 0, until ?? Number.MAX_SAFE_INTEGER];
 
+  if (url.searchParams.get("format") === "csv" && url.searchParams.get("kind") === "app") {
+    const { results: rows } = await env.DB.prepare("SELECT * FROM app_ratings WHERE at >= ? AND at < ? ORDER BY at DESC")
+      .bind(...range)
+      .all<AppAnswer>();
+    return appCsv(rows);
+  }
   if (url.searchParams.get("format") === "csv") {
     const { results: rows } = await env.DB.prepare("SELECT * FROM tour_ratings WHERE at >= ? AND at < ? ORDER BY at DESC")
       .bind(...range)
@@ -160,7 +174,7 @@ async function results(env: Env, url: URL): Promise<Response> {
     return csv(rows);
   }
 
-  const [spread, totals, latest] = await Promise.all([
+  const [spread, totals, latest, appSpread, appSkipped] = await Promise.all([
     env.DB.prepare("SELECT rating, COUNT(*) AS n FROM tour_ratings WHERE at >= ? AND at < ? AND rating IS NOT NULL GROUP BY rating")
       .bind(...range)
       .all<{ rating: number; n: number }>(),
@@ -174,19 +188,21 @@ async function results(env: Env, url: URL): Promise<Response> {
     env.DB.prepare("SELECT * FROM tour_ratings WHERE at >= ? AND at < ? ORDER BY at DESC LIMIT ?")
       .bind(...range, LATEST)
       .all<Answer>(),
+    env.DB.prepare("SELECT rating, COUNT(*) AS n FROM app_ratings WHERE at >= ? AND at < ? AND rating IS NOT NULL GROUP BY rating")
+      .bind(...range)
+      .all<{ rating: number; n: number }>(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM app_ratings WHERE at >= ? AND at < ? AND rating IS NULL")
+      .bind(...range)
+      .first<{ n: number }>(),
   ]);
 
   const sum = (key: "ratings" | "stars" | "skipped") => totals.results.reduce((n, t) => n + t[key], 0);
   const ratings = sum("ratings");
   const query = new URLSearchParams({ ...(fromText && { from: fromText }), ...(toText && { to: toText }), format: "csv" });
 
-  const spreadRows = [5, 4, 3, 2, 1]
-    .map((stars) => {
-      const n = spread.results.find((r) => r.rating === stars)?.n ?? 0;
-      const share = ratings === 0 ? 0 : Math.round((n / ratings) * 100);
-      return `<tr><td>${stars} star${stars === 1 ? "" : "s"}</td><td class="bar"><span style="width:${share}%"></span></td><td class="n">${n}</td></tr>`;
-    })
-    .join("");
+  const appQuery = new URLSearchParams({ ...(fromText && { from: fromText }), ...(toText && { to: toText }), format: "csv", kind: "app" });
+  const appRatings = appSpread.results.reduce((n, r) => n + r.n, 0);
+  const appStars = appSpread.results.reduce((n, r) => n + r.n * r.rating, 0);
   const tourRows = totals.results
     .map(
       (t) => `<tr><td><b>${esc(t.tour_name)}</b><small>${esc(t.city)}</small></td>
@@ -204,47 +220,81 @@ async function results(env: Env, url: URL): Promise<Response> {
 
   return page(
     "Feedback",
-    `<header><h1>Tour feedback</h1>
+    `<header><h1>Feedback</h1>
       <form method="post" action="${PATH}"><button class="quiet" name="action" value="logout">Sign out</button></form></header>
     <form class="filter" method="get" action="${PATH}">
       <label>From <input type="date" name="from" value="${fromText}"></label>
       <label>To <input type="date" name="to" value="${toText}"></label>
       <button>Show</button>${fromText || toText ? `<a href="${PATH}">All dates</a>` : ""}
     </form>
+    <h2 class="section">App rating</h2>
+    <p class="note">"Rate our app", asked once per device after 30 seconds on StoryStep.</p>
+    <div class="cards">
+      <div><strong>${average(appStars, appRatings)}</strong>Average out of 5</div>
+      <div><strong>${appRatings}</strong>Ratings</div>
+      <div><strong>${appSkipped?.n ?? 0}</strong>Skipped</div>
+    </div>
+    <h3>Stars</h3>
+    <table class="spread">${spreadRows(appSpread.results, appRatings)}</table>
+    <p><a class="button" href="${PATH}?${esc(appQuery.toString())}">Download app ratings (CSV)</a></p>
+    <h2 class="section">Tour rating</h2>
+    <p class="note">"Enjoying the tour so far?", asked after stop 2 of a tour.</p>
     <div class="cards">
       <div><strong>${average(sum("stars"), ratings)}</strong>Average out of 5</div>
       <div><strong>${ratings}</strong>Ratings</div>
       <div><strong>${sum("skipped")}</strong>Skipped</div>
     </div>
-    <h2>Stars</h2>
-    <table class="spread">${spreadRows}</table>
-    <h2>By tour</h2>
+    <h3>Stars</h3>
+    <table class="spread">${spreadRows(spread.results, ratings)}</table>
+    <h3>By tour</h3>
     ${tourRows ? `<table><tr><th>Tour</th><th class="n">Average</th><th class="n">Ratings</th><th class="n">Skipped</th></tr>${tourRows}</table>` : empty}
-    <h2>Latest answers</h2>
+    <h3>Latest answers</h3>
     ${latestRows ? `<table><tr><th>Rating</th><th>Tour</th><th class="n">When</th></tr>${latestRows}</table>` : empty}
-    <p><a class="button" href="${PATH}?${esc(query.toString())}">Download CSV</a></p>
+    <p><a class="button" href="${PATH}?${esc(query.toString())}">Download tour ratings (CSV)</a></p>
     <p class="note">Skipped isn't counted in the averages. Times are UK time.${
       latest.results.length === LATEST ? ` Showing the latest ${LATEST}; the CSV has them all.` : ""
     }</p>`
   );
 }
 
+/** One row per number of stars, 5 down to 1, with a bar for its share. */
+const spreadRows = (counts: { rating: number; n: number }[], ratings: number) =>
+  [5, 4, 3, 2, 1]
+    .map((stars) => {
+      const n = counts.find((r) => r.rating === stars)?.n ?? 0;
+      const share = ratings === 0 ? 0 : Math.round((n / ratings) * 100);
+      return `<tr><td>${stars} star${stars === 1 ? "" : "s"}</td><td class="bar"><span style="width:${share}%"></span></td><td class="n">${n}</td></tr>`;
+    })
+    .join("");
+
 const average = (stars: number, ratings: number) => (ratings === 0 ? "–" : (stars / ratings).toFixed(1));
 
+// A leading = + - @ would be run as a formula by a spreadsheet.
+const cell = (value: string | number) => `"${String(value).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+
+function appCsv(rows: AppAnswer[]): Response {
+  const lines = rows.map((r) => {
+    const when = ukParts(r.at);
+    return [when.date, when.time, r.rating ?? "skipped", r.id].map(cell).join(",");
+  });
+  return csvFile("Date,Time (UK),Stars,Device code", lines, "storystep-app-ratings.csv");
+}
+
 function csv(rows: Answer[]): Response {
-  // A leading = + - @ would be run as a formula by a spreadsheet.
-  const cell = (value: string | number) => `"${String(value).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
   const lines = rows.map((r) => {
     const when = ukParts(r.at);
     return [when.date, when.time, r.tour, r.tour_name, r.city, r.stop, r.rating ?? "skipped", r.run_id].map(cell).join(",");
   });
-  const head = "Date,Time (UK),Tour ID,Tour,City,Stop,Stars,Tour run";
+  return csvFile("Date,Time (UK),Tour ID,Tour,City,Stop,Stars,Tour run", lines, "storystep-feedback.csv");
+}
+
+function csvFile(head: string, lines: string[], name: string): Response {
   // The first character tells Excel the file is UTF-8, so accents survive.
   return new Response("﻿" + [head, ...lines].join("\r\n") + "\r\n", {
     headers: {
       ...HEADERS,
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": 'attachment; filename="storystep-feedback.csv"',
+      "content-disposition": `attachment; filename="${name}"`,
     },
   });
 }
@@ -257,7 +307,7 @@ const esc = (s: string) =>
 function loginPage(message = "", status = 401): Response {
   return page(
     "Sign in",
-    `<form class="login" method="post" action="${PATH}"><h1>Tour feedback</h1>
+    `<form class="login" method="post" action="${PATH}"><h1>Feedback</h1>
       ${message ? `<p class="error" role="alert">${esc(message)}</p>` : ""}
       <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
       <button>Sign in</button></form>`,
@@ -279,7 +329,8 @@ const STYLE = `
 *{box-sizing:border-box}body{margin:0;background:#fff;color:#201613;font:16px/1.5 system-ui,sans-serif}
 main{max-width:820px;margin:0 auto;padding:24px 20px 64px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px}
-h1{font-size:28px;margin:0}h2{font-size:20px;margin:40px 0 8px}
+h1{font-size:28px;margin:0}h2{font-size:20px;margin:40px 0 8px}h3{font-size:17px;margin:32px 0 8px}
+h2.section{font-size:24px;margin-top:48px;padding-top:24px;border-top:2px solid #f3dcc9}h2.section+.note{margin-top:0}
 button,.button{display:inline-block;min-height:44px;padding:10px 20px;border:0;border-radius:12px;background:#b8461f;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .quiet{background:none;color:#5c4b44;padding:10px 0}
 a{color:#b8461f}input{display:block;min-height:44px;width:100%;padding:8px 12px;border:1px solid #cdb9ab;border-radius:10px;background:#fff;color:inherit;font:inherit}

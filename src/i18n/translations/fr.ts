@@ -29,6 +29,10 @@ const fr: PartialTranslationDict = {
     thanks: "Merci !",
   },
 
+  appRating: {
+    question: "Notez notre appli",
+  },
+
   home: {
     tagline: "Des visites à pied qui racontent l'histoire de chaque rue.",
     exploreTours: "Découvrir les visites",

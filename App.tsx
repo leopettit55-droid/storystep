@@ -40,6 +40,8 @@ import { isTourOffline, useOfflineStore } from "./src/offline/offlineStore";
 import { saveAppShell } from "./src/offline/tourFiles";
 import { useTourStore } from "./src/state/tourStore";
 import { startFeedbackSync } from "./src/feedback/tourFeedback";
+import { startAppRatingSync } from "./src/feedback/appRating";
+import AppRatingPrompt from "./src/components/AppRatingPrompt";
 import { localizedAreaText } from "./src/i18n/areaTranslations";
 import { localizedCityName } from "./src/i18n/cityNames";
 import { notifySuccess } from "./src/haptics";
@@ -157,6 +159,8 @@ function pageTitle(routeName: string | undefined, params: unknown, t: Translate,
   return key ? t("pageTitle.section", { section: t(key) }) : t("pageTitle.home");
 }
 
+const currentScreen = () => (navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined);
+
 function AppInner() {
   const { language, t } = useLanguage();
   useEffect(() => {
@@ -166,6 +170,7 @@ function AppInner() {
     // Finished tours made offline or before signing in get sent when possible.
     startCompletionSync();
     startFeedbackSync();
+    startAppRatingSync();
     void useHealthStore.getState().load();
   }, []);
   // Usage stats (PostHog, and Google Analytics on the website), only after
@@ -252,6 +257,7 @@ function AppInner() {
           <Stack.Screen name="DuoLobby" component={DuoLobby} />
         </Stack.Navigator>
       </NavigationContainer>
+      <AppRatingPrompt currentScreen={currentScreen} />
       <LanguageGate />
       <CookieConsent onOpenPrivacy={() => navigationRef.isReady() && navigationRef.navigate("PrivacyPolicy")} />
     </GestureHandlerRootView>
