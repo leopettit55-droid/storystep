@@ -151,8 +151,8 @@ export default function StopDetail({
         onPress={handleExit}
         aria-label={t("activeTour.backToMap")}
       >
-        <Ionicons name="map" size={18} color="#FFFFFF" />
-        <Text style={styles.exitText}>{t("activeTour.backToMap")}</Text>
+        <Ionicons name="map" size={18} color="#D85A30" />
+        <Text style={[styles.exitText, styles.exitTextOnWhite]}>{t("activeTour.backToMap")}</Text>
       </PressScale>
 
       {onAsk && (
@@ -215,10 +215,12 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 16,
     borderRadius: 22,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    ...(Platform.OS === "web" ? ({ backdropFilter: "blur(8px)" } as object) : {}),
+    backgroundColor: "#FFFFFF",
+    borderWidth: 2,
+    borderColor: "#D85A30",
   },
   exitText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  exitTextOnWhite: { color: "#D85A30" },
   askButton: {
     position: "absolute",
     left: 16,
@@ -228,7 +230,9 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 16,
     borderRadius: 22,
-    backgroundColor: "#2E9E6B",
+    backgroundColor: "#D85A30",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
   },
   stage: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center" },
   bubbleSlot: { minHeight: 80, justifyContent: "flex-end", alignItems: "center", marginBottom: 8, alignSelf: "stretch" },
@@ -237,7 +241,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: "#2F9BFF",
+    borderColor: "#D85A30",
     paddingVertical: 10,
     paddingHorizontal: 14,
     shadowColor: "#000",
@@ -257,7 +261,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 10,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderTopColor: "#2F9BFF",
+    borderTopColor: "#D85A30",
   },
   groundShadow: {
     width: 110,
@@ -297,7 +301,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.3)",
     marginHorizontal: "auto",
   },
-  progressFill: { height: 4, borderRadius: 2, backgroundColor: "#7BE0A6" },
+  progressFill: { height: 4, borderRadius: 2, backgroundColor: "#F07433" },
   guideName: {
     marginTop: 6,
     color: "#FFFFFF",

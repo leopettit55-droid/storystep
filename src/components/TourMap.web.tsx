@@ -41,9 +41,9 @@ const PALETTE = {
   roadEdge: "#7CC98A",
   path: "#F2FBE4",
   label: "#35604A",
-  route: "#2F9BFF",
-  stop: "#2F9BFF",
-  visited: "#9B6BDF",
+  route: "#D85A30",
+  stop: "#D85A30",
+  visited: "#FFFFFF",
 };
 
 const FOLLOW_ZOOM = 17.6;
@@ -265,10 +265,11 @@ const CSS = `
   border: 3px solid #FFFFFF; box-shadow: 0 3px 8px rgba(0,0,0,0.3);
   display: flex; align-items: center; justify-content: center;
   color: #FFFFFF; font: 700 13px/1 system-ui, sans-serif;
-  background: radial-gradient(circle at 35% 30%, #8FD0FF, ${PALETTE.stop} 70%);
+  background: radial-gradient(circle at 35% 30%, #F49A6E, ${PALETTE.stop} 70%);
   animation: ss-float 2.6s ease-in-out infinite;
 }
-.ss-stop.visited .ss-stop-disc { background: radial-gradient(circle at 35% 30%, #CDB3F2, ${PALETTE.visited} 70%); }
+/* Heard stops turn white with an orange edge and number. */
+.ss-stop.visited .ss-stop-disc { background: #FFFFFF; color: ${PALETTE.route}; border-color: ${PALETTE.route}; }
 .ss-stop.next .ss-stop-disc::after {
   content: ""; position: absolute; inset: -3px; border-radius: 50%;
   animation: ss-pulse 1.8s ease-out infinite;
@@ -277,9 +278,9 @@ const CSS = `
 .ss-stop-base { width: 14px; height: 5px; border-radius: 50%; background: rgba(0,0,0,0.2); }
 @keyframes ss-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes ss-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(47,155,255,0.7); }
-  70% { box-shadow: 0 0 0 14px rgba(47,155,255,0); }
-  100% { box-shadow: 0 0 0 0 rgba(47,155,255,0); }
+  0% { box-shadow: 0 0 0 0 rgba(216,90,48,0.7); }
+  70% { box-shadow: 0 0 0 14px rgba(216,90,48,0); }
+  100% { box-shadow: 0 0 0 0 rgba(216,90,48,0); }
 }
 `;
 
@@ -296,11 +297,11 @@ function injectCss() {
 const RING_SVG = `
 <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
   <circle class="ss-ring-pulse" cx="32" cy="32" r="22" fill="none" stroke="#FFFFFF" stroke-width="3"/>
-  <circle cx="32" cy="32" r="20" fill="rgba(47,155,255,0.25)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="20" fill="rgba(216,90,48,0.25)" stroke="#FFFFFF" stroke-width="2.5"/>
 </svg>`;
 
 /** The app's orange, for the direction beam. */
-const BEAM_COLOR = "#E2653A";
+const BEAM_COLOR = "#D85A30";
 /**
  * Which way the walker is facing, like Google Maps: an orange beam fanning out from the
  * guide, with an arrow on the ring's edge. No compass letters. It lies flat on the map.

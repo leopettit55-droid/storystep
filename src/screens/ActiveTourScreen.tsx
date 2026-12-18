@@ -77,7 +77,6 @@ import {
   type FeedbackRun,
 } from "../feedback/tourFeedback";
 import SharePhotoCard from "../components/SharePhotoCard";
-import NarrationSubtitle from "../components/NarrationSubtitle";
 import StopDetail, { type StopDetailMode } from "../components/StopDetail";
 import TourIntro from "../components/TourIntro";
 import type { NarrationSample } from "../audio/guidePreview";
@@ -1125,7 +1124,7 @@ export default function ActiveTourScreen() {
           isTalking={isPlaying && detail.mode !== "preview"}
           onExit={() => setDetail(null)}
           topInset={insets.top}
-          bottomClearance={insets.bottom + CONTROLS_BOTTOM + 70 + 16 + SUBTITLE_SPACE}
+          bottomClearance={insets.bottom + CONTROLS_BOTTOM + 70 + 16}
           guide={guide}
           onAsk={canAsk ? openAsk : undefined}
         />
@@ -1139,10 +1138,6 @@ export default function ActiveTourScreen() {
         <View style={[styles.duoPill, { top: insets.top + 14 }]} pointerEvents="box-none">
           <DuoPill friendName={duoFriend.name} sync={sync} waiting={waiting} onResync={handleResync} friendOffline={friendAway} />
         </View>
-      )}
-
-      {started && (
-        <NarrationSubtitle area={area} bottom={insets.bottom + CONTROLS_BOTTOM + 70 + 14} paused={!isPlaying} />
       )}
 
       <Animated.View
@@ -1194,7 +1189,7 @@ export default function ActiveTourScreen() {
   );
 }
 
-const PLAY_COLOR = "#2E9E6B";
+const PLAY_COLOR = "#D85A30";
 const formatKm = (meters: number) => `${(meters / 1000).toFixed(meters < 10_000 ? 2 : 1)} km`;
 /** Walk with a friend: narration this far (seconds) from the shared clock offers a re-sync. */
 const DRIFT_LIMIT_S = 2;
@@ -1204,8 +1199,6 @@ const STUCK_METERS = 500;
 const FEEDBACK_WAIT_MS = 30_000;
 /** Gap between the bottom of the screen (above the safe area) and the play controls. */
 const CONTROLS_BOTTOM = 40;
-/** Room kept above the controls for the narration subtitles (about 4 lines). */
-const SUBTITLE_SPACE = 110;
 
 function createStyles(colors: ThemeColors) {
   const floating = {
@@ -1223,14 +1216,14 @@ function createStyles(colors: ThemeColors) {
   closeButton: {
     width: 44,
     borderRadius: 14,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: PLAY_COLOR,
     alignItems: "center",
     justifyContent: "center",
     ...(Platform.OS === "web" ? ({ backdropFilter: "blur(8px)" } as object) : {}),
   },
   hud: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: PLAY_COLOR,
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -1271,7 +1264,7 @@ function createStyles(colors: ThemeColors) {
     marginTop: 8,
     overflow: "hidden",
   },
-  progressFill: { height: 4, backgroundColor: "#7BE0A6", borderRadius: 2 },
+  progressFill: { height: 4, backgroundColor: "#FFFFFF", borderRadius: 2 },
   offRouteBanner: {
     backgroundColor: colors.warnBg,
     borderRadius: 12,
@@ -1286,7 +1279,7 @@ function createStyles(colors: ThemeColors) {
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
     borderLeftWidth: 4,
-    borderLeftColor: "#2F9BFF",
+    borderLeftColor: PLAY_COLOR,
     paddingVertical: 8,
     paddingHorizontal: 10,
     ...floating,
@@ -1295,14 +1288,14 @@ function createStyles(colors: ThemeColors) {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#2F9BFF",
+    backgroundColor: PLAY_COLOR,
     alignItems: "center",
     justifyContent: "center",
   },
   transitionText: { flex: 1, gap: 2 },
   transitionLabel: { color: "#8C7B72", fontSize: 12, fontWeight: "600" },
   transitionName: { color: "#201613", fontSize: 15, fontWeight: "700" },
-  transitionDistance: { color: "#2F9BFF", fontSize: 13, fontWeight: "700" },
+  transitionDistance: { color: PLAY_COLOR, fontSize: 13, fontWeight: "700" },
   controls: {
     position: "absolute",
     left: 0,
@@ -1325,10 +1318,9 @@ function createStyles(colors: ThemeColors) {
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: "#4ECDC4",
-    ...(Platform.OS === "web"
-      ? ({ backgroundImage: "linear-gradient(135deg, #76C893, #4ECDC4)" } as object)
-      : { experimental_backgroundImage: "linear-gradient(135deg, #76C893, #4ECDC4)" }),
+    backgroundColor: PLAY_COLOR,
+    borderWidth: 3,
+    borderColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     ...floating,

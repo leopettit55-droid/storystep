@@ -45,9 +45,9 @@ const PHONE_HINT_AT = HEADPHONES_AT + HEADPHONES_MS;
 /** Farther than this from the start, offer walking directions. */
 const FAR_FROM_START_M = 80;
 
-const GRADIENT_TOP = "rgba(118,200,147,0)";
-const GREEN = "#5FC08A";
-const TEAL = "#3FBFB6";
+const GRADIENT_TOP = "rgba(240,116,51,0)";
+const GREEN = "#F07433";
+const TEAL = "#D85A30";
 
 /**
  * The tour's cinematic entry: while the map flies in from above, a panel
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: "#2F9BFF",
+    borderColor: "#D85A30",
     paddingVertical: 10,
     paddingHorizontal: 14,
     shadowColor: "#000",
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 10,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderTopColor: "#2F9BFF",
+    borderTopColor: "#D85A30",
   },
   title: {
     marginTop: 14,
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
   },
-  startButtonText: { color: "#2E9E6B", fontSize: 18, fontWeight: "800" },
+  startButtonText: { color: "#D85A30", fontSize: 18, fontWeight: "800" },
   directions: { flexDirection: "row", alignItems: "center", gap: 6 },
   directionsText: { color: "#FFFFFF", fontSize: 13, opacity: 0.95 },
   directionsLink: { fontWeight: "700", textDecorationLine: "underline" },
