@@ -34,7 +34,7 @@ const es: PartialTranslationDict = {
     body: "Entérate antes que nadie de nuevas rutas y novedades de StoryStep. Puedes darte de baja cuando quieras.",
     placeholder: "Tu email",
     submit: "Suscribirme",
-    skip: "Omitir",
+    skip: "No, gracias",
     invalid: "Introduce un email válido.",
     failed: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.",
   },

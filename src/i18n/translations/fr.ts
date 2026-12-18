@@ -34,7 +34,7 @@ const fr: PartialTranslationDict = {
     body: "Soyez le premier informé des nouveaux parcours et des nouvelles de StoryStep. Désinscription à tout moment.",
     placeholder: "Votre e-mail",
     submit: "Je m'inscris",
-    skip: "Passer",
+    skip: "Non merci",
     invalid: "Veuillez saisir un e-mail valide.",
     failed: "Envoi impossible. Vérifiez votre connexion et réessayez.",
   },

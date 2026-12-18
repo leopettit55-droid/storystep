@@ -34,7 +34,7 @@ const zh: PartialTranslationDict = {
     body: "第一时间了解新路线和 StoryStep 动态。可随时退订。",
     placeholder: "你的电子邮箱",
     submit: "订阅",
-    skip: "跳过",
+    skip: "不用了，谢谢",
     invalid: "请输入有效的电子邮箱。",
     failed: "发送失败。请检查网络后重试。",
   },
