@@ -1,41 +1,31 @@
-import { Map as MapLibreMap, LngLatBounds, Marker, type StyleSpecification } from "maplibre-gl";
+import { Map as MapLibreMap, LngLatBounds, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { StyleSheet, View } from "react-native";
 import type { RouteMapProps } from "./RouteMap";
 
-// Same free, no-key Esri World Imagery used on the Explore map — real aerial
-// photography instead of a schematic grid.
-const SATELLITE_TILE_URL =
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+// The same bright 3D map as inside the tour (TourMap.web.tsx), tilted the same way, so the
+// tour page shows what the walk will look like. Importing it also sets up the map engine.
+import { buildStyle } from "./TourMap.web";
 
-const SATELLITE_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    satellite: {
-      type: "raster",
-      tiles: [SATELLITE_TILE_URL],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
-    },
-  },
-  layers: [{ id: "satellite", type: "raster", source: "satellite" }],
-};
+/** The route: orange (the app's colour) on a white edge, so it stands out on the green map. */
+const ROUTE_COLOR = "#D85A30";
+const PITCH = 50;
 
-function makePinElement(color: string): HTMLDivElement {
+/** The start is an orange dot; every stop is a white dot with an orange edge. */
+function makePinElement(isStart: boolean): HTMLDivElement {
   const el = document.createElement("div");
-  el.style.width = "14px";
-  el.style.height = "14px";
+  el.style.width = isStart ? "16px" : "14px";
+  el.style.height = isStart ? "16px" : "14px";
   el.style.borderRadius = "50%";
-  el.style.background = color;
-  el.style.border = "2px solid #FFFFFF";
-  el.style.boxShadow = "0 2px 5px rgba(0,0,0,0.45)";
+  el.style.background = isStart ? ROUTE_COLOR : "#FFFFFF";
+  el.style.border = isStart ? "3px solid #FFFFFF" : `3px solid ${ROUTE_COLOR}`;
+  el.style.boxShadow = "0 2px 5px rgba(0,0,0,0.35)";
   return el;
 }
 
-/** Real satellite map for the web build — MapLibre + Esri imagery, same as the Explore tab. */
+/** The tour page's map on the web: the tour's own 3D map, with the route and its stops. */
 export default function RouteMap({ region, pins, polyline, dashedPolyline, style }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -45,7 +35,9 @@ export default function RouteMap({ region, pins, polyline, dashedPolyline, style
 
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: SATELLITE_STYLE,
+      style: buildStyle(),
+      pitch: PITCH,
+      maxPitch: 65,
       center: [region.lng, region.lat],
       zoom: 15,
       attributionControl: false,
@@ -60,7 +52,7 @@ export default function RouteMap({ region, pins, polyline, dashedPolyline, style
     const frame = () => {
       const el = containerRef.current;
       if (!framed || moved || !el || el.clientWidth < 140 || el.clientHeight < 140) return;
-      map.fitBounds(framed, { padding: 48, maxZoom: 17, duration: 0 });
+      map.fitBounds(framed, { padding: 48, maxZoom: 17, pitch: PITCH, duration: 0 });
     };
     map.on("dragstart", () => (moved = true));
     map.on("zoomstart", (e: { originalEvent?: unknown }) => {
@@ -75,7 +67,7 @@ export default function RouteMap({ region, pins, polyline, dashedPolyline, style
 
     map.on("load", () => {
       pins.forEach((pin) => {
-        new Marker({ element: makePinElement(pin.color) })
+        new Marker({ element: makePinElement(pin.id === "start") })
           .setLngLat([pin.lng, pin.lat])
           .addTo(map);
       });
@@ -93,13 +85,20 @@ export default function RouteMap({ region, pins, polyline, dashedPolyline, style
           },
         });
         map.addLayer({
+          id: "route-edge",
+          type: "line",
+          source: "route",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#FFFFFF", "line-width": dashedPolyline ? 6 : 8 },
+        });
+        map.addLayer({
           id: "route-line",
           type: "line",
           source: "route",
           layout: { "line-join": "round", "line-cap": "round" },
           paint: {
-            "line-color": "#4F8CFF",
-            "line-width": dashedPolyline ? 3 : 4,
+            "line-color": ROUTE_COLOR,
+            "line-width": dashedPolyline ? 3 : 5,
             ...(dashedPolyline ? { "line-dasharray": [2, 2] } : {}),
           },
         });

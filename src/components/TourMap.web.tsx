@@ -41,9 +41,9 @@ const PALETTE = {
   roadEdge: "#7CC98A",
   path: "#F2FBE4",
   label: "#35604A",
-  route: "#2F9BFF",
-  stop: "#2F9BFF",
-  visited: "#9B6BDF",
+  route: "#D85A30",
+  stop: "#D85A30",
+  visited: "#FFFFFF",
 };
 
 const FOLLOW_ZOOM = 17.6;
@@ -71,6 +71,10 @@ function avatarScale(zoom: number): number {
 function angleDelta(a: number, b: number): number {
   return ((b - a + 540) % 360) - 180;
 }
+/** A compass reading recent enough to steer the direction beam. */
+function compassFresh(c: { at: number } | null): boolean {
+  return !!c && performance.now() - c.at < COMPASS_STALE_MS;
+}
 /** How long the avatar takes to glide from one GPS fix to the next. */
 const GLIDE_MS = 900;
 /** Moving at least this far between fixes counts as walking (and updates the heading). */
@@ -93,7 +97,8 @@ function buildingHeight(prop: string, fallback: number) {
   ] as unknown as number;
 }
 
-function buildStyle(): StyleSpecification {
+/** The tour map's look; also used for the tour page's map (RouteMap.web.tsx). */
+export function buildStyle(): StyleSpecification {
   const zoomWidth = (a: number, b: number, c: number) =>
     ["interpolate", ["exponential", 1.6], ["zoom"], 13, a, 16, b, 19, c] as unknown as number;
 
@@ -208,9 +213,9 @@ function buildStyle(): StyleSpecification {
 
 // Marker styling lives in one injected stylesheet (keyframes can't be inline styles).
 const CSS = `
-.ss-stop, .ss-avatar, .ss-ring { transition: opacity 0.4s ease; }
+.ss-stop, .ss-avatar, .ss-ring, .ss-beam { transition: opacity 0.4s ease; }
 /* !important: MapLibre writes each marker's opacity inline. */
-.ss-detail .ss-stop, .ss-detail .ss-avatar, .ss-detail .ss-ring { opacity: 0 !important; pointer-events: none !important; }
+.ss-detail .ss-stop, .ss-detail .ss-avatar, .ss-detail .ss-ring, .ss-detail .ss-beam { opacity: 0 !important; pointer-events: none !important; }
 .ss-avatar { position: relative; width: 56px; height: 68px; pointer-events: none; }
 .ss-avatar svg { overflow: visible; transform: scale(var(--ss-scale, 1)); transform-origin: 50% 100%; }
 .ss-avatar .ss-body { transform-box: view-box; transform-origin: 50px 110px; }
@@ -225,6 +230,8 @@ const CSS = `
 
 .ss-ring { width: 64px; height: 64px; pointer-events: none; }
 .ss-ring svg { transform: scale(var(--ss-scale, 1)); }
+.ss-beam { width: 320px; height: 320px; pointer-events: none; }
+.ss-beam svg { transform: scale(var(--ss-scale, 1)); }
 
 .ss-bubble {
   position: absolute; left: 50%; bottom: calc(var(--ss-scale, 1) * 68px + 10px);
@@ -258,10 +265,11 @@ const CSS = `
   border: 3px solid #FFFFFF; box-shadow: 0 3px 8px rgba(0,0,0,0.3);
   display: flex; align-items: center; justify-content: center;
   color: #FFFFFF; font: 700 13px/1 system-ui, sans-serif;
-  background: radial-gradient(circle at 35% 30%, #8FD0FF, ${PALETTE.stop} 70%);
+  background: radial-gradient(circle at 35% 30%, #F49A6E, ${PALETTE.stop} 70%);
   animation: ss-float 2.6s ease-in-out infinite;
 }
-.ss-stop.visited .ss-stop-disc { background: radial-gradient(circle at 35% 30%, #CDB3F2, ${PALETTE.visited} 70%); }
+/* Heard stops turn white with an orange edge and number. */
+.ss-stop.visited .ss-stop-disc { background: #FFFFFF; color: ${PALETTE.route}; border-color: ${PALETTE.route}; }
 .ss-stop.next .ss-stop-disc::after {
   content: ""; position: absolute; inset: -3px; border-radius: 50%;
   animation: ss-pulse 1.8s ease-out infinite;
@@ -270,9 +278,9 @@ const CSS = `
 .ss-stop-base { width: 14px; height: 5px; border-radius: 50%; background: rgba(0,0,0,0.2); }
 @keyframes ss-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes ss-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(47,155,255,0.7); }
-  70% { box-shadow: 0 0 0 14px rgba(47,155,255,0); }
-  100% { box-shadow: 0 0 0 0 rgba(47,155,255,0); }
+  0% { box-shadow: 0 0 0 0 rgba(216,90,48,0.7); }
+  70% { box-shadow: 0 0 0 14px rgba(216,90,48,0); }
+  100% { box-shadow: 0 0 0 0 rgba(216,90,48,0); }
 }
 `;
 
@@ -289,9 +297,30 @@ function injectCss() {
 const RING_SVG = `
 <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
   <circle class="ss-ring-pulse" cx="32" cy="32" r="22" fill="none" stroke="#FFFFFF" stroke-width="3"/>
-  <circle cx="32" cy="32" r="20" fill="rgba(47,155,255,0.25)" stroke="#FFFFFF" stroke-width="2.5"/>
-  <path d="M32 4 L40 16 L32 13 L24 16 Z" fill="#FFFFFF" stroke="${PALETTE.stop}" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="20" fill="rgba(216,90,48,0.25)" stroke="#FFFFFF" stroke-width="2.5"/>
 </svg>`;
+
+/** The app's orange, for the direction beam. */
+const BEAM_COLOR = "#D85A30";
+/**
+ * Which way the walker is facing, like Google Maps: an orange beam fanning out from the
+ * guide, with an arrow on the ring's edge. No compass letters. It lies flat on the map.
+ */
+const BEAM_SVG = `
+<svg viewBox="0 0 320 320" width="320" height="320" aria-hidden="true">
+  <defs>
+    <radialGradient id="ss-beam-fade" cx="160" cy="160" r="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0.12" stop-color="${BEAM_COLOR}" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="${BEAM_COLOR}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M160 160 L63.6 45.1 A150 150 0 0 1 256.4 45.1 Z" fill="url(#ss-beam-fade)"/>
+  <path d="M160 106 L176 132 L160 125 L144 132 Z" fill="${BEAM_COLOR}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+/** With no compass reading for this long, the beam follows the walking direction instead. */
+const COMPASS_STALE_MS = 3000;
+/** Share of each compass reading blended in (about 60 a second), so the beam turns smoothly. */
+const COMPASS_SMOOTHING = 0.15;
 
 function makeStopElement(waypoint: Waypoint): HTMLDivElement {
   const root = document.createElement("div");
@@ -368,7 +397,16 @@ export default function TourMap({
   const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const avatarRef = useRef<{ figure: Marker; ring: Marker; el: HTMLDivElement; ringEl: HTMLDivElement } | null>(null);
+  const avatarRef = useRef<{
+    figure: Marker;
+    ring: Marker;
+    beam: Marker;
+    el: HTMLDivElement;
+    ringEl: HTMLDivElement;
+    beamEl: HTMLDivElement;
+  } | null>(null);
+  /** The phone's compass heading (degrees from north) and when it last came in. */
+  const compassRef = useRef<{ heading: number; at: number } | null>(null);
   const speechRef = useRef(speech);
   speechRef.current = speech;
   const stopsRef = useRef<Record<string, HTMLDivElement>>({});
@@ -438,6 +476,7 @@ export default function TourMap({
         const scale = String(avatarScale(map.getZoom()));
         avatar.el.style.setProperty("--ss-scale", scale);
         avatar.ringEl.style.setProperty("--ss-scale", scale);
+        avatar.beamEl.style.setProperty("--ss-scale", scale);
       });
 
       map.on("load", () => {
@@ -543,12 +582,20 @@ export default function TourMap({
       const ringEl = document.createElement("div");
       ringEl.className = "ss-ring";
       ringEl.innerHTML = RING_SVG;
+      const beamEl = document.createElement("div");
+      beamEl.className = "ss-beam";
+      beamEl.innerHTML = BEAM_SVG;
       const figureEl = document.createElement("div");
       figureEl.className = "ss-avatar idle";
       figureEl.innerHTML = guideSvg(guide, 56);
       const at: [number, number] = [userLocation.lng, userLocation.lat];
       avatarRef.current = {
         // Lies flat on the ground and turns with the map, like a compass on the floor.
+        // Under the ring, flat on the map, turned to the way the walker faces.
+        beam: new Marker({ element: beamEl, pitchAlignment: "map", rotationAlignment: "map" })
+          .setLngLat(at)
+          .setRotation(glide.current.heading)
+          .addTo(map),
         ring: new Marker({ element: ringEl, pitchAlignment: "map", rotationAlignment: "map" })
           .setLngLat(at)
           .addTo(map),
@@ -556,10 +603,12 @@ export default function TourMap({
         figure: new Marker({ element: figureEl, anchor: "bottom", offset: [0, 6] }).setLngLat(at).addTo(map),
         el: figureEl,
         ringEl,
+        beamEl,
       };
       const scale = String(avatarScale(map.getZoom()));
       figureEl.style.setProperty("--ss-scale", scale);
       ringEl.style.setProperty("--ss-scale", scale);
+      beamEl.style.setProperty("--ss-scale", scale);
       // A line said before the first GPS fix (e.g. the greeting) still gets shown.
       const pending = speechRef.current;
       if (pending && Date.now() - pending.id < pending.durationMs) {
@@ -581,6 +630,7 @@ export default function TourMap({
     if (distanceMeters(anchor, userLocation) >= HEADING_BASELINE_M) {
       g.heading = bearingDegrees(anchor, userLocation);
       avatar.ring.setRotation(g.heading);
+      if (!compassFresh(compassRef.current)) avatar.beam.setRotation(g.heading);
       g.headingAnchor = userLocation;
     } else if (!g.headingAnchor) {
       g.headingAnchor = anchor;
@@ -601,6 +651,7 @@ export default function TourMap({
       };
       g.shown = pos;
       avatar.ring.setLngLat([pos.lng, pos.lat]);
+      avatar.beam.setLngLat([pos.lng, pos.lat]);
       avatar.figure.setLngLat([pos.lng, pos.lat]);
       // Following turns the map with the walker, so "ahead" is always up the screen.
       if (followRef.current && !focusRef.current) {
@@ -622,6 +673,37 @@ export default function TourMap({
     const idleTimer = window.setTimeout(() => avatar.el.classList.replace("walking", "idle"), WALK_IDLE_MS);
     return () => window.clearTimeout(idleTimer);
   }, [mapReady, userLocation]);
+
+  // The direction beam follows the phone's compass, like Google Maps, so walkers can see at a
+  // glance which way they're facing (and if they're heading the wrong way). Without a compass
+  // (a computer, or no permission) it keeps following the walking direction.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onOrientation = (e: Event) => {
+      const reading = e as DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number };
+      let heading: number | null = null;
+      if (typeof reading.webkitCompassHeading === "number" && reading.webkitCompassHeading >= 0) {
+        // iPhone: already the way the top of the phone points.
+        heading = reading.webkitCompassHeading;
+      } else if ((reading.absolute || e.type === "deviceorientationabsolute") && typeof reading.alpha === "number") {
+        heading = 360 - reading.alpha;
+      }
+      if (heading == null) return;
+      // Turned sideways, the top of the screen points a quarter turn away from the top of the phone.
+      const screenAngle = window.screen?.orientation?.angle ?? 0;
+      heading = (((heading + screenAngle) % 360) + 360) % 360;
+      const prev = compassRef.current;
+      const now = performance.now();
+      const smoothed =
+        prev && compassFresh(prev) ? (prev.heading + angleDelta(prev.heading, heading) * COMPASS_SMOOTHING + 360) % 360 : heading;
+      compassRef.current = { heading: smoothed, at: now };
+      avatarRef.current?.beam.setRotation(smoothed);
+    };
+    const absolute = "ondeviceorientationabsolute" in window;
+    const type = absolute ? "deviceorientationabsolute" : "deviceorientation";
+    window.addEventListener(type, onOrientation, true);
+    return () => window.removeEventListener(type, onOrientation, true);
+  }, []);
 
   // Walk with a friend: an orange dot with their name, eased to each new position.
   const friendRef = useRef<{ marker: Marker; label: HTMLDivElement } | null>(null);
@@ -669,6 +751,7 @@ export default function TourMap({
     const g = glide.current;
     g.heading = faceBearing;
     avatar.ring.setRotation(faceBearing);
+    if (!compassFresh(compassRef.current)) avatar.beam.setRotation(faceBearing);
     if (followRef.current && !focusRef.current) map.easeTo({ bearing: faceBearing, duration: 1200 });
   }, [faceBearing]);
 

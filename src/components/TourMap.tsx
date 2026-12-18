@@ -33,7 +33,7 @@ export interface AvatarLine {
   durationMs: number;
 }
 
-const STOP_COLOR = "#2F9BFF";
+const STOP_COLOR = "#D85A30";
 const VISITED_COLOR = "#9B6BDF";
 
 /** Native tour map — plain react-native-maps. The Pokemon Go look is web-only (TourMap.web.tsx). */

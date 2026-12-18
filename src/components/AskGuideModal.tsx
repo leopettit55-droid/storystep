@@ -185,7 +185,7 @@ export default function AskGuideModal(props: AskGuideModalProps) {
 
           {loading && (
             <View style={styles.loading} role="status">
-              <ActivityIndicator color="#2E9E6B" />
+              <ActivityIndicator color="#D85A30" />
               <Text style={styles.loadingText}>{t("askGuide.thinking", { guide: name })}</Text>
             </View>
           )}
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#EEE7E2",
   },
-  guideChipActive: { borderColor: "#2E9E6B", backgroundColor: "#EAF7F0" },
+  guideChipActive: { borderColor: "#D85A30", backgroundColor: "#FFF3EC" },
   guideChipName: { marginTop: 2, fontSize: 11, color: "#6B605A", fontWeight: "600" },
   guideChipNameActive: { color: "#1F7A50" },
   input: {
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     color: "#201613",
     textAlignVertical: "top",
   },
-  askButton: { backgroundColor: "#2E9E6B", borderRadius: 50, paddingVertical: 14, alignItems: "center" },
+  askButton: { backgroundColor: "#D85A30", borderRadius: 50, paddingVertical: 14, alignItems: "center" },
   askButtonDisabled: { opacity: 0.45 },
   askButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
   small: { fontSize: 12, color: "#8A7F79", textAlign: "center" },
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#2E9E6B",
+    backgroundColor: "#D85A30",
     alignItems: "center",
     justifyContent: "center",
   },

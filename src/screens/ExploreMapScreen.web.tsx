@@ -5,7 +5,10 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import BackButton from "../components/BackButton";
 import Skeleton from "../components/Skeleton";
 import { areas } from "../content";
-import { EXPLORE_MAP_CREDIT, exploreMapStyle } from "../map/exploreMapStyle";
+// The same bright 3D map as inside a tour (importing it also sets up the map engine).
+import { buildStyle } from "../components/TourMap.web";
+
+const MAP_CREDIT = "© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors";
 import type { Area } from "../content/schema";
 import { localizedAreaText } from "../i18n/areaTranslations";
 import { localizedCityName } from "../i18n/cityNames";
@@ -97,7 +100,7 @@ export default function ExploreMapScreen() {
     let cancelled = false;
 
     {
-      const style = exploreMapStyle();
+      const style = buildStyle();
 
       const map = new MapLibreMap({
         container: containerRef.current,
@@ -251,7 +254,7 @@ export default function ExploreMapScreen() {
         )}
 
         <Text style={styles.attribution} pointerEvents="none">
-          {EXPLORE_MAP_CREDIT}
+          {MAP_CREDIT}
         </Text>
       </View>
 
