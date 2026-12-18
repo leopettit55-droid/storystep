@@ -66,7 +66,7 @@ const en = {
     body: "Be the first to hear about new tours and StoryStep news. Unsubscribe any time.",
     placeholder: "Your email",
     submit: "Sign me up",
-    skip: "Skip",
+    skip: "No thanks",
     invalid: "Please enter a valid email.",
     failed: "Couldn't send. Check your connection and try again.",
   },
