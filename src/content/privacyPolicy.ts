@@ -3,7 +3,7 @@ export interface PolicySection {
   body: string;
 }
 
-export const PRIVACY_POLICY_EFFECTIVE_DATE = "6 October 2026";
+export const PRIVACY_POLICY_EFFECTIVE_DATE = "18 December 2026";
 
 export const PRIVACY_POLICY_INTRO =
   "This policy explains what information StoryStep collects, why, and what control you have over it. " +
@@ -56,7 +56,9 @@ export const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       "skipped) is saved on our server with the tour, the stop, the date and time, and a random code for that walk. " +
       "It isn't linked to your name, email, account or location. " +
       "App rating: after 30 seconds on StoryStep we ask you once to rate the app. Your answer (1 to 5 stars, " +
-      "or skipped) is saved on our server with the date and time and a random code, and isn't linked to you either.",
+      "or skipped) is saved on our server with the date and time and a random code, and isn't linked to you either. " +
+      "Email sign-up (optional): after you choose a language we offer to email you about new tours. If you enter your " +
+      "email, it's saved on our server with the language you chose and the date. You can skip this.",
   },
   {
     heading: "How we use this information",
@@ -98,6 +100,9 @@ export const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       "Your account details (name, email, password hash), tour progress, downloaded tours, purchase records and " +
       "subscription status are stored only on your device. Uninstalling the app, or clearing the website's data " +
       "in your browser, deletes them.\n\n" +
+      "Email sign-ups are stored on our server, hosted by Cloudflare, and used only to send you occasional emails about " +
+      "new tours and StoryStep news. We never sell or share them. Every email lets you unsubscribe, or contact us via " +
+      "the Help section and we'll delete your address.\n\n" +
       "Leaderboard entries and shared photos are stored on our server, hosted by Cloudflare. They stay there until you " +
       "delete them (photos) or ask us to remove them (see below).",
   },

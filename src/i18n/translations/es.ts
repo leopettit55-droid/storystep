@@ -29,6 +29,16 @@ const es: PartialTranslationDict = {
     thanks: "¡Gracias!",
   },
 
+  emailSignup: {
+    title: "Recibe nuevas rutas por email",
+    body: "Entérate antes que nadie de nuevas rutas y novedades de StoryStep. Puedes darte de baja cuando quieras.",
+    placeholder: "Tu email",
+    submit: "Suscribirme",
+    skip: "Omitir",
+    invalid: "Introduce un email válido.",
+    failed: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.",
+  },
+
   appRating: {
     question: "Valora nuestra app",
   },

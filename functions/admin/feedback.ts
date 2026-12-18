@@ -10,6 +10,7 @@
  *   GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD   the results (UK dates, both included)
  *   GET  ...&format=csv                   the tour answers as a spreadsheet
  *   GET  ...&format=csv&kind=app          the "Rate our app" answers as a spreadsheet
+ *   GET  ...&format=csv&kind=emails       the email sign-ups as a spreadsheet
  *   POST password=...  |  action=logout
  */
 import { sameText, sha256Hex, type Env } from "../../server/social";
@@ -161,6 +162,14 @@ async function results(env: Env, url: URL): Promise<Response> {
   const toText = until === null ? "" : url.searchParams.get("to")!;
   const range = [from ?? 0, until ?? Number.MAX_SAFE_INTEGER];
 
+  if (url.searchParams.get("format") === "csv" && url.searchParams.get("kind") === "emails") {
+    const { results: rows } = await env.DB.prepare(
+      "SELECT * FROM email_signups WHERE received_at >= ? AND received_at < ? ORDER BY received_at DESC"
+    )
+      .bind(...range)
+      .all<EmailSignup>();
+    return emailsCsv(rows);
+  }
   if (url.searchParams.get("format") === "csv" && url.searchParams.get("kind") === "app") {
     const { results: rows } = await env.DB.prepare("SELECT * FROM app_ratings WHERE at >= ? AND at < ? ORDER BY at DESC")
       .bind(...range)
@@ -196,6 +205,22 @@ async function results(env: Env, url: URL): Promise<Response> {
       .first<{ n: number }>(),
   ]);
 
+  const { results: emails } = await env.DB.prepare(
+    "SELECT * FROM email_signups WHERE received_at >= ? AND received_at < ? ORDER BY received_at DESC LIMIT ?"
+  )
+    .bind(...range, LATEST)
+    .all<EmailSignup>();
+  const emailCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_signups WHERE received_at >= ? AND received_at < ?")
+    .bind(...range)
+    .first<{ n: number }>();
+  const emailQuery = new URLSearchParams({ ...(fromText && { from: fromText }), ...(toText && { to: toText }), format: "csv", kind: "emails" });
+  const emailRows = emails
+    .map((e) => {
+      const when = ukParts(e.received_at);
+      return `<tr><td><b>${esc(e.email)}</b></td><td>${esc(e.language)}</td><td class="n">${when.date.split("-").reverse().join("/")}<small>${when.time}</small></td></tr>`;
+    })
+    .join("");
+
   const sum = (key: "ratings" | "stars" | "skipped") => totals.results.reduce((n, t) => n + t[key], 0);
   const ratings = sum("ratings");
   const query = new URLSearchParams({ ...(fromText && { from: fromText }), ...(toText && { to: toText }), format: "csv" });
@@ -227,6 +252,11 @@ async function results(env: Env, url: URL): Promise<Response> {
       <label>To <input type="date" name="to" value="${toText}"></label>
       <button>Show</button>${fromText || toText ? `<a href="${PATH}">All dates</a>` : ""}
     </form>
+    <h2 class="section">Emails</h2>
+    <p class="note">"Get new tours by email", asked once after choosing a language. They agreed to emails about new tours and StoryStep news; remove anyone who asks.</p>
+    <div class="cards"><div><strong>${emailCount?.n ?? 0}</strong>Sign-ups</div></div>
+    ${emailRows ? `<table><tr><th>Email</th><th>Language</th><th class="n">When</th></tr>${emailRows}</table>` : `<p class="empty">No sign-ups${fromText || toText ? " for these dates" : " yet"}.</p>`}
+    <p><a class="button" href="${PATH}?${esc(emailQuery.toString())}">Download emails (CSV)</a></p>
     <h2 class="section">App rating</h2>
     <p class="note">"Rate our app", asked once per device after 30 seconds on StoryStep.</p>
     <div class="cards">
@@ -271,6 +301,20 @@ const average = (stars: number, ratings: number) => (ratings === 0 ? "–" : (st
 
 // A leading = + - @ would be run as a formula by a spreadsheet.
 const cell = (value: string | number) => `"${String(value).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+
+interface EmailSignup {
+  email: string;
+  language: string;
+  received_at: number;
+}
+
+function emailsCsv(rows: EmailSignup[]): Response {
+  const lines = rows.map((r) => {
+    const when = ukParts(r.received_at);
+    return [when.date, when.time, r.email, r.language].map(cell).join(",");
+  });
+  return csvFile("Date,Time (UK),Email,Language", lines, "storystep-emails.csv");
+}
 
 function appCsv(rows: AppAnswer[]): Response {
   const lines = rows.map((r) => {
