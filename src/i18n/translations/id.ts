@@ -133,6 +133,11 @@ const id: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "Demo",
+    withFriend: "Dengan teman",
+    photos: "Foto",
+    theStops: "Lihat {{count}} perhentian",
+    beforeYouGo: "Sebelum berangkat",
     continueFromStop: "Lanjutkan dari perhentian {{number}}",
     startAgain: "Mulai lagi",
     useScanner: "Gunakan pemindai landmark kami",

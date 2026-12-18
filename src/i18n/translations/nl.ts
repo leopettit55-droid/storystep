@@ -133,6 +133,11 @@ const nl: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "Demo",
+    withFriend: "Met een vriend",
+    photos: "Foto's",
+    theStops: "Bekijk de {{count}} stops",
+    beforeYouGo: "Voordat je gaat",
     continueFromStop: "Verder vanaf stop {{number}}",
     startAgain: "Opnieuw beginnen",
     useScanner: "Gebruik onze monumentenscanner",

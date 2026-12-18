@@ -133,6 +133,11 @@ const fr: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "Démo",
+    withFriend: "Avec un ami",
+    photos: "Photos",
+    theStops: "Voir les {{count}} arrêts",
+    beforeYouGo: "Avant de partir",
     continueFromStop: "Reprendre à l'étape {{number}}",
     startAgain: "Recommencer",
     useScanner: "Utiliser notre scanner de monuments",

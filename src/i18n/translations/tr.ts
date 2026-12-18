@@ -133,6 +133,11 @@ const tr: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "Demo",
+    withFriend: "Arkadaşla",
+    photos: "Fotoğraflar",
+    theStops: "{{count}} durağı gör",
+    beforeYouGo: "Gitmeden önce",
     continueFromStop: "{{number}}. duraktan devam et",
     startAgain: "Baştan başla",
     useScanner: "Yapı tarayıcımızı kullan",

@@ -133,6 +133,11 @@ const sv: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "Demo",
+    withFriend: "Med en vän",
+    photos: "Foton",
+    theStops: "Se de {{count}} stoppen",
+    beforeYouGo: "Innan du går",
     continueFromStop: "Fortsätt från stopp {{number}}",
     startAgain: "Börja om",
     useScanner: "Använd vår sevärdhetsskanner",

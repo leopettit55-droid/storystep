@@ -133,6 +133,11 @@ const th: PartialTranslationDict = {
   },
 
   tourPreview: {
+    demo: "ตัวอย่าง",
+    withFriend: "กับเพื่อน",
+    photos: "รูปภาพ",
+    theStops: "ดูจุดแวะทั้ง {{count}} จุด",
+    beforeYouGo: "ก่อนออกเดินทาง",
     continueFromStop: "ทำต่อจากจุดที่ {{number}}",
     startAgain: "เริ่มใหม่",
     useScanner: "ใช้เครื่องสแกนสถานที่สำคัญของเรา",
