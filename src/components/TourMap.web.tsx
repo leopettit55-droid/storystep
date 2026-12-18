@@ -93,7 +93,8 @@ function buildingHeight(prop: string, fallback: number) {
   ] as unknown as number;
 }
 
-function buildStyle(): StyleSpecification {
+/** The tour map's look; also used for the tour page's map (RouteMap.web.tsx). */
+export function buildStyle(): StyleSpecification {
   const zoomWidth = (a: number, b: number, c: number) =>
     ["interpolate", ["exponential", 1.6], ["zoom"], 13, a, 16, b, 19, c] as unknown as number;
 

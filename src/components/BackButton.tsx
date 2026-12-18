@@ -9,7 +9,7 @@ import type { ThemeColors } from "../theme";
 
 interface Props {
   /** "floating" = circular, semi-transparent, for sitting over a map/photo
-   * (top-left, absolute). "inline" = plain button for a normal content flow
+   * (top-left, absolute), orange with a white arrow and edge. "inline" = plain button for a normal content flow
    * (e.g. above a scrollable page's title). */
   variant?: "floating" | "inline";
   style?: StyleProp<ViewStyle>;
@@ -42,7 +42,7 @@ export default function BackButton({ variant = "floating", style, onPress, toHom
       <Ionicons
         name="chevron-back"
         size={variant === "floating" ? 22 : 18}
-        color={variant === "floating" ? "#FFFFFF" : colors.text}
+        color={variant === "floating" ? colors.onPrimary : colors.text}
       />
     </Pressable>
   );
@@ -55,10 +55,13 @@ function createStyles(colors: ThemeColors) {
       top: 16,
       left: 16,
       zIndex: 10,
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: "rgba(0,0,0,0.45)",
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.primary,
+      borderWidth: 2,
+      borderColor: "#FFFFFF",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
       alignItems: "center",
       justifyContent: "center",
     },
