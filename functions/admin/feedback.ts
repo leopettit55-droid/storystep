@@ -253,7 +253,7 @@ async function results(env: Env, url: URL): Promise<Response> {
       <button>Show</button>${fromText || toText ? `<a href="${PATH}">All dates</a>` : ""}
     </form>
     <h2 class="section">Emails</h2>
-    <p class="note">"Get new tours by email", asked once after choosing a language. They agreed to emails about new tours and StoryStep news; remove anyone who asks.</p>
+    <p class="note">"Get new tours by email", asked once per device when someone starts a tour. They agreed to emails about new tours and StoryStep news; remove anyone who asks.</p>
     <div class="cards"><div><strong>${emailCount?.n ?? 0}</strong>Sign-ups</div></div>
     ${emailRows ? `<table><tr><th>Email</th><th>Language</th><th class="n">When</th></tr>${emailRows}</table>` : `<p class="empty">No sign-ups${fromText || toText ? " for these dates" : " yet"}.</p>`}
     <p><a class="button" href="${PATH}?${esc(emailQuery.toString())}">Download emails (CSV)</a></p>
