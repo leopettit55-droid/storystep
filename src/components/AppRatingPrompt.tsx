@@ -3,6 +3,7 @@ import { AppState, Platform } from "react-native";
 import { useConsentStore } from "../analytics/consent";
 import { APP_RATING_AFTER_SECONDS, appRatingAsked, recordAppRating } from "../feedback/appRating";
 import { useLanguage } from "../i18n/LanguageContext";
+import { emailSignupOpen } from "./EmailSignup";
 import TourFeedbackCard from "./TourFeedbackCard";
 
 /** Screens where a tour is under way: the card waits until they're left. */
@@ -25,7 +26,7 @@ function languageChooserOpen(): boolean {
 
 /**
  * "Rate our app", once per device, after 30 seconds on StoryStep. Only time with the app
- * or page in view counts. It never covers the language chooser, the tracking banner or a
+ * or page in view counts. It never covers the language chooser, the email page, the tracking banner or a
  * tour that's under way (tours have their own question): it waits for those to finish.
  */
 export default function AppRatingPrompt({ currentScreen }: Props) {
@@ -51,7 +52,7 @@ export default function AppRatingPrompt({ currentScreen }: Props) {
       if (AppState.currentState === "active" && !hidden) seconds.current += 1;
       if (seconds.current < APP_RATING_AFTER_SECONDS) return;
       const screen = currentScreen();
-      if (!consent || languageChooserOpen() || !screen || TOUR_SCREENS.has(screen)) return;
+      if (!consent || languageChooserOpen() || emailSignupOpen() || !screen || TOUR_SCREENS.has(screen)) return;
       setOpen(true);
     }, 1000);
     return () => clearInterval(timer);

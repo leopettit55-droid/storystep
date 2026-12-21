@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLanguage } from "../i18n/LanguageContext";
 import { apiUrl } from "../social/api";
 
@@ -18,16 +18,36 @@ export function emailAlreadyAsked(): boolean {
   }
 }
 
+let open = false;
+/** True while the page is up, so "Rate our app" doesn't pop up over it. */
+export function emailSignupOpen(): boolean {
+  return open;
+}
+
 /**
- * "Get new tours by email": shown by LanguageGate right after a language is chosen.
- * Optional: Skip goes straight to the app. The address goes to server/emailSignup.ts and is
+ * "Get new tours by email": shown over the tour page the first time "Start tour" is tapped.
+ * Optional: "No thanks" goes straight on to the tour. The address goes to server/emailSignup.ts and is
  * only shown on the private admin page.
  */
-export default function EmailSignup({ onDone }: { onDone: () => void }) {
+export default function EmailSignup({
+  onTap,
+  onDone,
+}: {
+  /** Called straight from the tap that leaves the page, for things browsers only allow then. */
+  onTap?: () => void;
+  onDone: () => void;
+}) {
   const { t, language } = useLanguage();
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    open = true;
+    return () => {
+      open = false;
+    };
+  }, []);
 
   const finish = () => {
     try {
@@ -38,12 +58,18 @@ export default function EmailSignup({ onDone }: { onDone: () => void }) {
     onDone();
   };
 
+  const skip = () => {
+    onTap?.();
+    finish();
+  };
+
   const submit = async () => {
     const value = email.trim();
     if (!EMAIL.test(value)) {
       setMessage(t("emailSignup.invalid"));
       return;
     }
+    onTap?.();
     setSending(true);
     setMessage(null);
     try {
@@ -66,48 +92,53 @@ export default function EmailSignup({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <View style={styles.card}>
-      <View style={styles.icon}>
-        <Ionicons name="mail" size={28} color="#FFFFFF" />
+    <Modal animationType="fade" onRequestClose={skip}>
+      <View style={styles.page}>
+        <View style={styles.card}>
+          <View style={styles.icon}>
+            <Ionicons name="mail" size={28} color="#FFFFFF" />
+          </View>
+          <Text style={styles.title} role="heading">
+            {t("emailSignup.title")}
+          </Text>
+          <Text style={styles.body}>{t("emailSignup.body")}</Text>
+          <TextInput
+            style={[styles.input, message ? styles.inputError : null]}
+            value={email}
+            onChangeText={(v) => {
+              setEmail(v);
+              if (message) setMessage(null);
+            }}
+            placeholder={t("emailSignup.placeholder")}
+            placeholderTextColor="#A8978E"
+            aria-label={t("emailSignup.placeholder")}
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect={false}
+            onSubmitEditing={submit}
+            maxLength={254}
+            autoFocus
+          />
+          {message && (
+            <Text style={styles.error} role="alert">
+              {message}
+            </Text>
+          )}
+          <Pressable style={[styles.button, sending && styles.buttonBusy]} onPress={submit} disabled={sending} role="button">
+            {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t("emailSignup.submit")}</Text>}
+          </Pressable>
+          <Pressable onPress={skip} role="button" style={styles.skip} disabled={sending}>
+            <Text style={styles.skipText}>{t("emailSignup.skip")}</Text>
+          </Pressable>
+        </View>
       </View>
-      <Text style={styles.title} role="heading">
-        {t("emailSignup.title")}
-      </Text>
-      <Text style={styles.body}>{t("emailSignup.body")}</Text>
-      <TextInput
-        style={[styles.input, message ? styles.inputError : null]}
-        value={email}
-        onChangeText={(v) => {
-          setEmail(v);
-          if (message) setMessage(null);
-        }}
-        placeholder={t("emailSignup.placeholder")}
-        placeholderTextColor="#A8978E"
-        aria-label={t("emailSignup.placeholder")}
-        inputMode="email"
-        autoComplete="email"
-        autoCapitalize="none"
-        autoCorrect={false}
-        onSubmitEditing={submit}
-        maxLength={254}
-        autoFocus
-      />
-      {message && (
-        <Text style={styles.error} role="alert">
-          {message}
-        </Text>
-      )}
-      <Pressable style={[styles.button, sending && styles.buttonBusy]} onPress={submit} disabled={sending} role="button">
-        {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t("emailSignup.submit")}</Text>}
-      </Pressable>
-      <Pressable onPress={finish} role="button" style={styles.skip} disabled={sending}>
-        <Text style={styles.skipText}>{t("emailSignup.skip")}</Text>
-      </Pressable>
-    </View>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  page: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
   card: { width: "100%", maxWidth: 400, paddingHorizontal: 24, alignItems: "center" },
   icon: {
     width: 64,

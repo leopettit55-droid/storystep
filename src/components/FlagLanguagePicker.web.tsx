@@ -91,6 +91,7 @@ export default function FlagLanguagePicker({
         </View>
         <Text style={[styles.logoText, sx?.text, sx?.heading]}>StoryStep</Text>
       </View>
+      <Text style={[styles.tagline, compact && styles.taglineCompact, sx?.text, sx?.heading]}>Your pocket tour guide</Text>
 
       <Animated.Text
         style={[styles.headerText, sx?.text, compact && styles.headerTextCompact, { opacity: headlineOpacity }]}
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   panelCompact: { paddingHorizontal: 20 },
-  brand: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 36 },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 },
   logoMark: {
     width: 32,
     height: 32,
@@ -273,14 +274,23 @@ const styles = StyleSheet.create({
   },
   logoMarkText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
   logoText: { color: TEXT, fontSize: 20, fontWeight: "800", letterSpacing: -0.2 },
+  tagline: {
+    color: ACCENT,
+    fontSize: 36,
+    fontWeight: "800",
+    letterSpacing: -0.6,
+    textAlign: "center",
+    marginBottom: 32,
+  },
+  taglineCompact: { fontSize: 28 },
   headerText: {
     color: TEXT,
-    fontSize: 30,
+    fontSize: 24,
     fontWeight: "700",
     letterSpacing: -0.4,
     textAlign: "center",
   },
-  headerTextCompact: { fontSize: 24 },
+  headerTextCompact: { fontSize: 20 },
   headerRule: { width: 36, height: 3, borderRadius: 2, backgroundColor: ACCENT, marginTop: 14, marginBottom: 32 },
   grid: {
     flexDirection: "row",

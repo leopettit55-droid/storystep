@@ -3,7 +3,7 @@ export interface PolicySection {
   body: string;
 }
 
-export const PRIVACY_POLICY_EFFECTIVE_DATE = "18 December 2026";
+export const PRIVACY_POLICY_EFFECTIVE_DATE = "21 December 2026";
 
 export const PRIVACY_POLICY_INTRO =
   "This policy explains what information StoryStep collects, why, and what control you have over it. " +
@@ -57,7 +57,7 @@ export const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       "It isn't linked to your name, email, account or location. " +
       "App rating: after 30 seconds on StoryStep we ask you once to rate the app. Your answer (1 to 5 stars, " +
       "or skipped) is saved on our server with the date and time and a random code, and isn't linked to you either. " +
-      "Email sign-up (optional): after you choose a language we offer to email you about new tours. If you enter your " +
+      "Email sign-up (optional): when you first start a tour we offer to email you about new tours. If you enter your " +
       "email, it's saved on our server with the language you chose and the date. You can skip this.",
   },
   {

@@ -17,6 +17,7 @@ import { BETA } from "../beta/beta";
 import { openTourCheckout, stripeIsConfigured } from "../purchases/stripeConfig";
 import { OfflineTourTile } from "../components/OfflineTourCard";
 import DemoVideoModal from "../components/DemoVideoModal";
+import EmailSignup, { emailAlreadyAsked } from "../components/EmailSignup";
 import { useOnline } from "../offline/connectivity";
 import { useOfflineStore } from "../offline/offlineStore";
 import { isBundledTour, offlineDownloadsSupported } from "../offline/tourFiles";
@@ -43,6 +44,8 @@ export default function TourPreviewScreen() {
   const [saved, setSaved] = useState<SavedProgress | null>(null);
   /** Set while "Download before you go?" is showing: what to do once answered. */
   const [downloadOffer, setDownloadOffer] = useState<{ go: () => void } | null>(null);
+  /** Set while "Get new tours by email" is showing: what to do once answered. */
+  const [emailOffer, setEmailOffer] = useState<{ go: () => void } | null>(null);
   /** How many pairs have walked this tour together (shown once there are some). */
   const [duos, setDuos] = useState(0);
   /** The demo video player is open (web only). */
@@ -107,6 +110,12 @@ export default function TourPreviewScreen() {
       offlineDownloadsSupported() && !isBundledTour(area) && offlineStatus !== "ready" && online;
     if (worthOffering) setDownloadOffer({ go });
     else go();
+  };
+
+  // The first time a tour is started on a device, offer new tours by email (web only).
+  const offerEmailFirst = (go: () => void) => () => {
+    if (emailAlreadyAsked()) go();
+    else setEmailOffer({ go });
   };
 
   const handleDownloadThenStart = async () => {
@@ -289,12 +298,12 @@ export default function TourPreviewScreen() {
                       {t("tourPreview.continueFromStop", { number: saved.currentIndex + 1 })}
                     </Text>
                   </PressScale>
-                  <PressScale style={styles.startAgain} scaleTo={0.96} onPress={handleStartAgain}>
+                  <PressScale style={styles.startAgain} scaleTo={0.96} onPress={offerEmailFirst(handleStartAgain)}>
                     <Text style={styles.startAgainText}>{t("tourPreview.startAgain")}</Text>
                   </PressScale>
                 </>
               ) : owned ? (
-                <PressScale style={styles.cta} scaleTo={0.96} onPress={offerDownloadFirst(handleStartTour)}>
+                <PressScale style={styles.cta} scaleTo={0.96} onPress={offerEmailFirst(offerDownloadFirst(handleStartTour))}>
                   <Text style={styles.ctaText}>{t("activeTour.startTour")}</Text>
                 </PressScale>
               ) : (
@@ -378,6 +387,17 @@ export default function TourPreviewScreen() {
           </View>
         </View>
       </ScrollView>
+
+      {emailOffer && (
+        <EmailSignup
+          // iPhones only allow asking for the compass straight from a tap, and signing up takes a moment.
+          onTap={() => void requestOrientationPermission()}
+          onDone={() => {
+            setEmailOffer(null);
+            emailOffer.go();
+          }}
+        />
+      )}
 
       {showDemo && (
         <DemoVideoModal
