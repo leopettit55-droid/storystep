@@ -23,6 +23,57 @@
     <meta name="twitter:description" content="Your AI-narrated walking guide to London, Edinburgh, Oxford and more. Headphones in, explore the world." />
     <meta name="twitter:image" content="https://storystep.site/og-image.jpg" />
 
+    <!-- If the app's code doesn't load (just after an update, or a wrong copy saved by the browser),
+         fetch a fresh copy and reload, instead of leaving a blank page. At most 3 reloads in a row. -->
+    <script>
+      (function () {
+        var KEY = "storystep.codeReloads";
+        var failed = false;
+        window.addEventListener(
+          "error",
+          function (event) {
+            var el = event.target;
+            if (failed || !el || el.tagName !== "SCRIPT" || el.src.indexOf(location.origin + "/_expo/") !== 0) return;
+            failed = true;
+            var tries = 0;
+            function reload() {
+              try {
+                var count = Number(sessionStorage.getItem(KEY)) || 0;
+                if (count >= 3) return;
+                sessionStorage.setItem(KEY, String(count + 1));
+              } catch (e) {
+                return;
+              }
+              location.reload();
+            }
+            function check() {
+              tries++;
+              fetch(el.src, { cache: "reload" }).then(
+                function (res) {
+                  var good = res.ok && /javascript/.test(res.headers.get("content-type") || "");
+                  // Read to the end, so the browser saves the good copy before the reload.
+                  if (good) res.arrayBuffer().then(reload, again);
+                  else if (tries >= 5) reload();
+                  else again();
+                },
+                again
+              );
+            }
+            function again() {
+              if (tries < 15) setTimeout(check, 2000);
+            }
+            check();
+          },
+          true
+        );
+        window.addEventListener("load", function () {
+          try {
+            if (!failed) sessionStorage.removeItem(KEY);
+          } catch (e) {}
+        });
+      })();
+    </script>
+
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */
