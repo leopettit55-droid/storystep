@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Location from "expo-location";
@@ -82,6 +82,9 @@ import TourIntro from "../components/TourIntro";
 import type { NarrationSample } from "../audio/guidePreview";
 import { NARRATION_CUES } from "../content/narration/cues";
 import AskGuideModal from "../components/AskGuideModal";
+import TalkToPip from "../components/TalkToPip";
+import { listenForWakePhrase, speechInputSupported } from "../voice/speechInput";
+import { unlockVoice } from "../voice/speechOutput";
 import TourMap, { type AvatarLine } from "../components/TourMap";
 import { DEFAULT_GUIDE, type GuideId } from "../guides/guides";
 import { loadGuide, saveGuide } from "../guides/guidePreference";
@@ -232,6 +235,31 @@ export default function ActiveTourScreen() {
   const [feedbackCard, setFeedbackCard] = useState<"hidden" | "holding" | "passive">("hidden");
   const feedbackCardRef = useRef(feedbackCard);
   feedbackCardRef.current = feedbackCard;
+  /** Talk mode is open (with what was asked along with "Hey Pip", if anything). */
+  const [talking, setTalking] = useState<{ question?: string } | null>(null);
+  /** "Hey Pip" is on: off at the start of every tour, as it keeps the microphone open. */
+  const [wakeOn, setWakeOn] = useState(false);
+  const [wakeNotice, setWakeNotice] = useState<string | null>(null);
+  const isFocused = useIsFocused();
+  const openTalkRef = useRef<(question?: string) => void>(() => {});
+  const wakeListening = wakeOn && started && status !== "complete" && !talking && !asking && isFocused && feedbackCard === "hidden";
+  useEffect(() => {
+    if (!wakeListening) return;
+    return listenForWakePhrase({
+      language: language,
+      onWake: (question) => openTalkRef.current(question),
+      onBlocked: () => {
+        setWakeOn(false);
+        setWakeNotice(t("talk.blocked"));
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wakeListening, language]);
+  useEffect(() => {
+    if (!wakeNotice) return;
+    const hide = setTimeout(() => setWakeNotice(null), 9000);
+    return () => clearTimeout(hide);
+  }, [wakeNotice]);
   /** While the card holds the tour: how to carry on, and any stops reached in the meantime. */
   const feedbackHold = useRef<{ carryOn: (reached: string[]) => void; reached: string[] } | null>(null);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -808,8 +836,27 @@ export default function ActiveTourScreen() {
     }
     setAsking(true);
   };
+  // "Talk to Pip": the same, out loud, in browsers that can turn speech into text.
+  const canTalk = canAsk && speechInputSupported();
+  const openTalk = (question?: string) => {
+    stopSpeaking();
+    askPausedRef.current = isPlaying;
+    if (isPlaying) {
+      pause();
+      pauseNarration();
+    }
+    setWakeNotice(null);
+    setTalking({ question: question || undefined });
+  };
+  openTalkRef.current = openTalk;
+  const toggleWake = () => {
+    unlockVoice();
+    setWakeNotice(wakeOn ? null : t("talk.wakeNotice"));
+    setWakeOn(!wakeOn);
+  };
   const closeAsk = () => {
     setAsking(false);
+    setTalking(null);
     if (askPausedRef.current) {
       resume();
       resumeNarration();
@@ -1124,7 +1171,7 @@ export default function ActiveTourScreen() {
           isTalking={isPlaying && detail.mode !== "preview"}
           onExit={() => setDetail(null)}
           topInset={insets.top}
-          bottomClearance={insets.bottom + CONTROLS_BOTTOM + 70 + 16}
+          bottomClearance={insets.bottom + CONTROLS_BOTTOM + 70 + 16 + (canTalk ? TALK_ROW : 0)}
           guide={guide}
           onAsk={canAsk ? openAsk : undefined}
         />
@@ -1132,6 +1179,46 @@ export default function ActiveTourScreen() {
 
       {asking && detail && (
         <AskGuideModal tourId={area.id} stop={detail.waypoint} guide={guide} onClose={closeAsk} />
+      )}
+
+      {talking && (
+        <TalkToPip
+          tourId={area.id}
+          stop={detail?.waypoint ?? currentWaypoint ?? area.route[0]}
+          firstQuestion={talking.question}
+          onClose={closeAsk}
+        />
+      )}
+
+      {canTalk && (
+        <Animated.View
+          style={[styles.talkRow, { bottom: insets.bottom + CONTROLS_BOTTOM + 70 + 14 }, controlsStyle]}
+          pointerEvents={started ? "box-none" : "none"}
+        >
+          {wakeNotice && (
+            <Text style={styles.wakeNotice} role="status">
+              {wakeNotice}
+            </Text>
+          )}
+          <View style={styles.talkButtons}>
+            <PressScale
+              style={[styles.talkButton, styles.talkButtonMain]}
+              scaleTo={0.94}
+              onPress={() => {
+                unlockVoice();
+                openTalk();
+              }}
+              role="button"
+            >
+              <Ionicons name="mic" size={18} color="#FFFFFF" />
+              <Text style={styles.talkButtonMainText}>{t("talk.button")}</Text>
+            </PressScale>
+            <PressScale style={[styles.talkButton, wakeOn && styles.talkButtonMain]} scaleTo={0.94} onPress={toggleWake} role="switch" aria-checked={wakeOn}>
+              <Ionicons name={wakeOn ? "ear" : "ear-outline"} size={18} color={wakeOn ? "#FFFFFF" : PLAY_COLOR} />
+              <Text style={wakeOn ? styles.talkButtonMainText : styles.talkButtonText}>{t(wakeOn ? "talk.wakeOn" : "talk.wakeOff")}</Text>
+            </PressScale>
+          </View>
+        </Animated.View>
       )}
 
       {detail && duoActive && duoFriend && (
@@ -1190,6 +1277,8 @@ export default function ActiveTourScreen() {
 }
 
 const PLAY_COLOR = "#D85A30";
+/** Height kept for the "Talk to Pip" buttons above the play controls. */
+const TALK_ROW = 54;
 const formatKm = (meters: number) => `${(meters / 1000).toFixed(meters < 10_000 ? 2 : 1)} km`;
 /** Walk with a friend: narration this far (seconds) from the shared clock offers a re-sync. */
 const DRIFT_LIMIT_S = 2;
@@ -1304,6 +1393,33 @@ function createStyles(colors: ThemeColors) {
     alignItems: "center",
     justifyContent: "center",
     gap: 16,
+  },
+  talkRow: { position: "absolute", left: 10, right: 10, alignItems: "center", gap: 8 },
+  talkButtons: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
+  talkButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 44,
+    paddingHorizontal: 13,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: PLAY_COLOR,
+    backgroundColor: "#FFFFFF",
+  },
+  talkButtonMain: { backgroundColor: PLAY_COLOR, borderColor: "#FFFFFF" },
+  talkButtonText: { color: PLAY_COLOR, fontSize: 14, fontWeight: "700" },
+  talkButtonMainText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  wakeNotice: {
+    maxWidth: 420,
+    backgroundColor: "#FFFFFF",
+    color: "#201613",
+    fontSize: 14,
+    lineHeight: 20,
+    borderRadius: 14,
+    padding: 12,
+    overflow: "hidden",
+    ...floating,
   },
   smallControl: {
     width: 52,

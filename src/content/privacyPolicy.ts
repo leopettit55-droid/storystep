@@ -3,7 +3,7 @@ export interface PolicySection {
   body: string;
 }
 
-export const PRIVACY_POLICY_EFFECTIVE_DATE = "18 December 2026";
+export const PRIVACY_POLICY_EFFECTIVE_DATE = "21 December 2026";
 
 export const PRIVACY_POLICY_INTRO =
   "This policy explains what information StoryStep collects, why, and what control you have over it. " +
@@ -43,6 +43,14 @@ export const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       "with the screen off; if you grant \"While Using\" access, it only runs while the app is open.\n\n" +
       "Camera images: the \"Scan a landmark\" feature uses your camera to photograph a building. That photo is sent " +
       "to Google's Cloud Vision API for one-time landmark identification and is not stored by StoryStep afterwards.\n\n" +
+      "Questions for your guide (only if you ask one): what you type or say to Pip or another guide is sent as text " +
+      "through our server to Anthropic, whose Claude AI writes the answer, and the answer is sent to Google to be " +
+      "turned into speech. Your name, account and location aren't sent. We may keep an answer for up to 30 days to " +
+      "reuse if the same question is asked, and we count questions by internet address for an hour to limit them.\n\n" +
+      "Microphone (only if you tap \"Talk to Pip\" or turn on \"Hey Pip\"): your browser's own speech service, usually " +
+      "run by Google, Apple or Microsoft, turns what it hears into text, and may send the sound to them to do it. StoryStep never " +
+      "receives or records the sound. With \"Hey Pip\" on, the microphone keeps listening while the tour is on your " +
+      "screen, until you turn it off or leave the tour; only what you say after \"Hey Pip\" is sent to us.\n\n" +
       "Purchase and subscription status: when you buy a tour or subscription, checkout happens entirely on Stripe's " +
       "own hosted payment page — StoryStep never sees or stores your card number. We keep a local record on your " +
       "device of which tours you've unlocked and whether a subscription is active, so the app knows what to let you play.\n\n" +
@@ -78,6 +86,10 @@ export const PRIVACY_POLICY_SECTIONS: PolicySection[] = [
       "data needed for its job:\n\n" +
       "Google Cloud Vision API — receives the single photo you take when using \"Scan a landmark\", to identify " +
       "what's in it. Governed by Google's Privacy Policy: policies.google.com/privacy\n\n" +
+      "Anthropic — receives the questions you ask your guide, as text, to write the answers. Governed by " +
+      "Anthropic's Privacy Policy: anthropic.com/legal/privacy\n\n" +
+      "Google Cloud Text-to-Speech — receives the written answers to turn them into your guide's voice. Governed by " +
+      "Google's Privacy Policy: policies.google.com/privacy\n\n" +
       "Google Maps Platform — powers the map shown on tour screens; receives map-tile and location requests needed " +
       "to render the map. Governed by Google's Privacy Policy: policies.google.com/privacy\n\n" +
       "Stripe — processes all payments via its own hosted checkout page. Stripe receives your payment details " +

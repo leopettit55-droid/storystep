@@ -313,6 +313,21 @@ const zh: PartialTranslationDict = {
   },
 
 
+  talk: {
+    button: "和 Pip 对话",
+    wakeOff: "“嘿 Pip”：关",
+    wakeOn: "“嘿 Pip”：开",
+    wakeNotice: "说“嘿 Pip”即可提问。关闭之前麦克风会一直开启，浏览器的语音服务会把听到的内容转成文字。",
+    listening: "我在听…",
+    listeningHint: "关于{{stop}}，尽管问我",
+    thinking: "让我想想…",
+    speaking: "点我可以打断",
+    idle: "点我说话",
+    blocked: "我听不到你。请在浏览器设置中允许本网站使用麦克风，然后点我。",
+    failed: "没听清。请检查网络，然后点我重试。",
+    limit: "这一站的提问次数已用完，下一站再问我吧！",
+    end: "返回路线",
+  },
   guides: {
     scoutArrived: "欢迎！让我带你看看特别的东西。",
     chooseTitle: "选择你的导游",

@@ -314,6 +314,21 @@ const fr: PartialTranslationDict = {
   },
 
 
+  talk: {
+    button: "Parler à Pip",
+    wakeOff: "« Salut Pip » : non",
+    wakeOn: "« Salut Pip » : oui",
+    wakeNotice: "Dites « Salut Pip » et posez votre question. Le micro reste allumé jusqu’à ce que vous désactiviez cette option, et le service vocal de votre navigateur transforme ce qu’il entend en texte.",
+    listening: "Je vous écoute…",
+    listeningHint: "Posez-moi vos questions sur {{stop}}",
+    thinking: "Laissez-moi réfléchir…",
+    speaking: "Touchez-moi pour m’interrompre",
+    idle: "Touchez-moi pour parler",
+    blocked: "Je ne vous entends pas. Autorisez le micro pour ce site dans votre navigateur, puis touchez-moi.",
+    failed: "Je n’ai pas compris. Vérifiez votre connexion, puis touchez-moi pour réessayer.",
+    limit: "Plus de questions pour cette étape. Posez-m’en d’autres à la prochaine !",
+    end: "Retour au parcours",
+  },
   guides: {
     scoutArrived: "Bienvenue ! Laisse-moi te montrer quelque chose de spécial.",
     chooseTitle: "Choisis ton guide",
